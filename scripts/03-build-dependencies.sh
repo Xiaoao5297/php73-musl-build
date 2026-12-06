@@ -239,10 +239,20 @@ build_snappy() {
     # snappy 1.1.10 appends -Werror whenever clang is detected. Its 2023 code
     # trips -Wsign-compare on clang 21, so keep the warnings but drop -Werror.
     sed -i 's/ -Werror"/ "/' "$d/CMakeLists.txt"
+
+    # Its NEON probe only uses vld1q_dup_u8, which 32-bit ARM has, but the
+    # implementation then calls the AArch64-only vqtbl1q_u8. Disable the NEON
+    # path on armv7 so the portable V128 fallback is used instead.
+    local snappy_defs=()
+    if [ "$MUSL_ARCH" = armv7 ]; then
+        snappy_defs+=(-DSNAPPY_HAVE_NEON=0)
+    fi
+
     cmake_build snappy "$d" \
         -DBUILD_SHARED_LIBS=OFF \
         -DSNAPPY_BUILD_TESTS=OFF -DSNAPPY_BUILD_BENCHMARKS=OFF \
-        -DSNAPPY_INSTALL=ON
+        -DSNAPPY_INSTALL=ON \
+        "${snappy_defs[@]}"
 }
 
 build_leveldb() {
