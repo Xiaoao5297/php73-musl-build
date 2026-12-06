@@ -1,0 +1,106 @@
+name: Build PHP 7.3.33 ZTS musl (static)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "patches/**"
+      - "extensions/**"
+      - "tests/**"
+      - "versions.env"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        # aarch64 first: it matches the machine that produced the reference
+        # build, so configure's run-time probes execute natively.
+        # Add the x86_64 entry (ubuntu-24.04 / x86_64-linux-musl) once this
+        # leg is green.
+        include:
+          - name: linux-aarch64-musl
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static
+
+    env:
+      TARGET: ${{ matrix.target }}
+      ARTIFACT_NAME: ${{ matrix.artifact }}
+      BUILD_ROOT: ${{ github.workspace }}/build
+      DOWNLOAD_DIR: ${{ github.workspace }}/downloads
+      OUTPUT_DIR: ${{ github.workspace }}/output
+      MUSL_PREFIX: ${{ github.workspace }}/build/prefix
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache source archives
+        uses: actions/cache@v4
+        with:
+          path: downloads
+          key: php73-sources-${{ matrix.target }}-${{ hashFiles('versions.env') }}
+
+      - name: Install host tools
+        run: bash scripts/00-install-tools.sh
+
+      - name: Set up Zig
+        run: bash scripts/01-setup-zig.sh
+
+      - name: Fetch sources
+        run: bash scripts/02-fetch-sources.sh
+
+      - name: Build static dependencies
+        run: bash scripts/03-build-dependencies.sh
+
+      - name: Prepare PHP and extensions
+        run: bash scripts/04-prepare-php.sh
+
+      - name: Configure PHP
+        run: bash scripts/05-configure-php.sh
+
+      - name: Compile PHP
+        run: bash scripts/06-build-php.sh
+
+      - name: Verify PHP
+        run: bash scripts/07-verify-php.sh
+
+      - name: Package
+        run: bash scripts/08-package.sh
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.target }}
+          path: |
+            build/logs/*.log
+            build/php-src/config.log
+            build/php-src/config.nice
+            build/php-src/Makefile
+            output/*.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload PHP package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: output/*
+          retention-days: 30

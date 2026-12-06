@@ -1,0 +1,11 @@
+--- a/ext/date/php_date.c
++++ b/ext/date/php_date.c
+@@ -1793,7 +1793,7 @@
+ 		return;
+ 	}
+ 
+-	RETURN_LONG((zend_long)php_time(NULL));
++	RETURN_LONG((zend_long)php_time());
+ }
+ /* }}} */
+ 

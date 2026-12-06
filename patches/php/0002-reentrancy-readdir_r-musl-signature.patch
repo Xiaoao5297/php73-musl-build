@@ -1,0 +1,11 @@
+--- a/main/reentrancy.c
++++ b/main/reentrancy.c
+@@ -122,7 +122,7 @@
+ 	   (HPUX returns 0 on success whereas Solaris returns non-zero)
+ 	 */
+ 	entry->d_name[0] = '\0';
+-	readdir_r(dirp, entry);
++	readdir_r(dirp, entry, result);
+ 
+ 	if (entry->d_name[0] == '\0') {
+ 		*result = NULL;
