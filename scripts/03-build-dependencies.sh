@@ -223,6 +223,9 @@ build_libyaml() {
 build_snappy() {
     local d
     d="$(unpack snappy snappy-1.1.10.tar.gz)"
+    # snappy 1.1.10 appends -Werror whenever clang is detected. Its 2023 code
+    # trips -Wsign-compare on clang 21, so keep the warnings but drop -Werror.
+    sed -i 's/ -Werror"/ "/' "$d/CMakeLists.txt"
     cmake_build snappy "$d" \
         -DBUILD_SHARED_LIBS=OFF \
         -DSNAPPY_BUILD_TESTS=OFF -DSNAPPY_BUILD_BENCHMARKS=OFF \
@@ -236,7 +239,8 @@ build_leveldb() {
         -DBUILD_SHARED_LIBS=OFF \
         -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF \
         -DLEVELDB_INSTALL=ON \
-        -DHAVE_SNAPPY=1 -DHAVE_CRC32C=0 -DHAVE_TCMALLOC=0
+        -DHAVE_SNAPPY=1 -DHAVE_CRC32C=0 -DHAVE_TCMALLOC=0 \
+        -DHAVE_CLANG_THREAD_SAFETY=OFF
 }
 
 build_zlib
