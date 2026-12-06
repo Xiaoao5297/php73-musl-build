@@ -40,6 +40,7 @@ log "extension and runtime checks"
 
 log "other SAPIs"
 : > "$OUTPUT_DIR/sapi-versions.txt"
+sapi_failed=0
 for entry in "php-cgi:$SOURCE_DIR/sapi/cgi/php-cgi" \
              "php-fpm:$SOURCE_DIR/sapi/fpm/php-fpm" \
              "phpdbg:$SOURCE_DIR/sapi/phpdbg/phpdbg"; do
@@ -48,16 +49,31 @@ for entry in "php-cgi:$SOURCE_DIR/sapi/cgi/php-cgi" \
     [ -x "$bin" ] || die "missing $bin"
 
     file "$bin" | grep -q "statically linked" || die "$name is not statically linked"
-    readelf -l "$bin" | grep -q 'INTERP' && die "$name contains a program interpreter"
+    if readelf -l "$bin" | grep -q 'INTERP'; then
+        die "$name contains a program interpreter"
+    fi
     if readelf -d "$bin" 2>/dev/null | grep -q '(NEEDED)'; then
         die "$name still has dynamic dependencies"
     fi
 
-    "$bin" -n -v >> "$OUTPUT_DIR/sapi-versions.txt" 2>&1 \
-        || die "$name failed to run"
-    grep -q "PHP $PHP_VERSION" "$OUTPUT_DIR/sapi-versions.txt" \
-        || die "$name reports the wrong version"
+    # Keep each SAPI's output separate so a failure shows which binary broke
+    # and why; "set +e" is needed to observe the exit status.
+    set +e
+    "$bin" -n -v > "$OUTPUT_DIR/$name-version.txt" 2>&1
+    rc=$?
+    set -e
+    note "$name: exit $rc"
+    cat "$OUTPUT_DIR/$name-version.txt"
+    cat "$OUTPUT_DIR/$name-version.txt" >> "$OUTPUT_DIR/sapi-versions.txt"
+
+    if [ "$rc" -ne 0 ]; then
+        echo "::error title=$name::exit status $rc"
+        sapi_failed=1
+        continue
+    fi
+    grep -q "PHP $PHP_VERSION" "$OUTPUT_DIR/$name-version.txt" \
+        || { echo "::error title=$name::wrong version"; sapi_failed=1; }
 done
-cat "$OUTPUT_DIR/sapi-versions.txt"
+[ "$sapi_failed" -eq 0 ] || die "one or more SAPIs failed verification"
 
 log "verification passed"
