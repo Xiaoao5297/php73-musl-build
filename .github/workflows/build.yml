@@ -31,19 +31,38 @@ jobs:
         # Termux build, the x86_64 entry covers the same recipes on the more
         # common host. Configure's run-time probes execute on the target
         # architecture either way, so no QEMU is involved.
+        #
+        # Each architecture is built twice, because pthreads refuses to start
+        # under the cgi and fpm SAPIs: "cli" bundles pthreads, "all" bundles
+        # cgi/fpm/phpdbg without it.
         include:
-          - name: linux-aarch64-musl
+          - name: linux-aarch64-musl / cli
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
-            artifact: php-7.3.33-zts-linux-aarch64-musl-static
+            variant: cli
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static-cli
 
-          - name: linux-x86_64-musl
+          - name: linux-aarch64-musl / all
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: all
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static-all
+
+          - name: linux-x86_64-musl / cli
             runner: ubuntu-24.04
             target: x86_64-linux-musl
-            artifact: php-7.3.33-zts-linux-x86_64-musl-static
+            variant: cli
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static-cli
+
+          - name: linux-x86_64-musl / all
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: all
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static-all
 
     env:
       TARGET: ${{ matrix.target }}
+      VARIANT: ${{ matrix.variant }}
       ARTIFACT_NAME: ${{ matrix.artifact }}
       BUILD_ROOT: ${{ github.workspace }}/build
       DOWNLOAD_DIR: ${{ github.workspace }}/downloads
@@ -92,12 +111,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-${{ matrix.target }}
+          name: logs-${{ matrix.target }}-${{ matrix.variant }}
           path: |
             build/logs/*.log
-            build/php-src/config.log
-            build/php-src/config.nice
-            build/php-src/Makefile
+            build/**/config.log
+            build/**/config.nice
+            build/**/Makefile
             output/*.txt
           retention-days: 7
           if-no-files-found: ignore

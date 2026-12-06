@@ -16,8 +16,13 @@ for p in "$ROOT_DIR"/patches/php/*.patch; do
         || die "patch failed: $(basename "$p")"
 done
 
-log "graft extensions into ext/"
+log "graft extensions into ext/ ($VARIANT variant)"
 for name in ds igbinary yaml leveldb pthreads; do
+    if [ "$name" = pthreads ] && [ "$VARIANT" = all ]; then
+        # pthreads rejects cgi/fpm at MINIT, so the all-SAPI build omits it.
+        note "pthreads skipped (variant all)"
+        continue
+    fi
     rm -rf "$SOURCE_DIR/ext/$name"
     cp -R "$ROOT_DIR/extensions/$name" "$SOURCE_DIR/ext/$name"
     find "$SOURCE_DIR/ext/$name" \

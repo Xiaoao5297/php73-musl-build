@@ -13,10 +13,18 @@ DOWNLOAD_DIR="${DOWNLOAD_DIR:-$ROOT_DIR/downloads}"
 MUSL_PREFIX="${MUSL_PREFIX:-$BUILD_ROOT/prefix}"
 TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$BUILD_ROOT/toolchain}"
 ZIG_DIR="${ZIG_DIR:-$BUILD_ROOT/tools/zig}"
-SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src}"
+SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src-$VARIANT}"
 LOG_DIR="${LOG_DIR:-$BUILD_ROOT/logs}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
 MUSL_ARCH="${TARGET%%-linux-musl}"
+# Two build variants are produced per target: "cli" bundles pthreads (which
+# only supports the CLI and phpdbg SAPIs), "all" bundles CGI/FPM/phpdbg and
+# therefore must leave pthreads out.
+VARIANT="${VARIANT:-cli}"
+case "$VARIANT" in
+    cli|all) ;;
+    *) echo "ERROR: VARIANT must be cli or all, got '$VARIANT'" >&2; exit 2 ;;
+esac
 JOBS="${JOBS:-$(nproc)}"
 
 # Every script may write reports here; 08 ships the whole directory.

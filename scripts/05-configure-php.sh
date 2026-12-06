@@ -21,15 +21,23 @@ if grep -qE '(-L/usr/lib|/usr/lib/[a-z0-9_]+-linux-gnu)' "$LOG_DIR/pkg-config-cu
     die "pkg-config resolved host paths for libcurl"
 fi
 
-log "configure"
+if [ "$VARIANT" = all ]; then
+    SAPI_FLAGS="--enable-maintainer-zts --enable-cli --enable-cgi --enable-fpm --enable-phpdbg"
+    # pthreads only supports cli/phpdbg; enabling it breaks cgi and fpm.
+    THREADS_FLAG=""
+else
+    SAPI_FLAGS="--enable-maintainer-zts --enable-cli"
+    THREADS_FLAG="--enable-pthreads"
+fi
+
+log "configure ($VARIANT variant)"
 (
     set -x
     cd "$SOURCE_DIR"
     ./configure \
         --prefix="$MUSL_PREFIX" \
         --disable-shared --enable-static \
-        --enable-maintainer-zts --enable-cli \
-        --enable-cgi --enable-fpm --enable-phpdbg \
+        $SAPI_FLAGS \
         --enable-bcmath --enable-calendar --enable-ctype \
         --with-curl="$MUSL_PREFIX" \
         --enable-dom --enable-fileinfo --enable-filter --enable-ftp \
@@ -51,7 +59,7 @@ log "configure"
         --enable-ds --enable-igbinary \
         --with-yaml="$MUSL_PREFIX" \
         --with-leveldb="$MUSL_PREFIX" \
-        --enable-pthreads \
+        $THREADS_FLAG \
         --with-libxml-dir="$MUSL_PREFIX"
 ) >"$LOG_DIR/configure.log" 2>&1 || fail_log configure
 

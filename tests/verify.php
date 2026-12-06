@@ -23,11 +23,25 @@ $zts = defined('PHP_ZTS') && PHP_ZTS;
 check('ZTS is enabled', (bool) $zts, $zts ? 'ZTS' : 'NTS');
 check('php_os is Linux', stripos(PHP_OS, 'Linux') === 0, PHP_OS);
 
-foreach (['ds', 'igbinary', 'yaml', 'leveldb', 'pthreads'] as $ext) {
+/*
+ * The "all SAPIs" build leaves pthreads out (it rejects cgi/fpm), so it is
+ * invoked with --no-pthreads and this script then asserts its absence.
+ */
+$expectPthreads = !in_array('--no-pthreads', isset($argv) ? $argv : [], true);
+
+$extensions = ['ds', 'igbinary', 'yaml', 'leveldb'];
+if ($expectPthreads) {
+    $extensions[] = 'pthreads';
+}
+foreach ($extensions as $ext) {
     check("extension $ext is loaded", extension_loaded($ext));
 }
 
-check('pthreads Thread class exists', class_exists('Thread'));
+if ($expectPthreads) {
+    check('pthreads Thread class exists', class_exists('Thread'));
+} else {
+    check('pthreads is absent (cli-only extension)', !extension_loaded('pthreads'));
+}
 check('ds Ds\\Vector exists', class_exists('Ds\\Vector'));
 check('leveldb LevelDB class exists', class_exists('LevelDB'));
 
