@@ -33,6 +33,7 @@ cmake_build() { # name dir cmake args...
             -DCMAKE_RANLIB="$RANLIB" \
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_EXE_LINKER_FLAGS="-static -L$MUSL_PREFIX/lib" \
             "$@"
         cmake --build "$dir/build" -j "$JOBS"
         cmake --install "$dir/build"
