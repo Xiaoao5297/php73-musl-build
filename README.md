@@ -26,13 +26,17 @@ aarch64 那一条已在 CI 跑通（约 8 分钟），产物下载到 Termux/And
 
 ## 产物
 
+每个架构产出两个包：
+
 ```
-php-7.3.33-zts-linux-aarch64-musl-static.tar.xz
-php-7.3.33-zts-linux-x86_64-musl-static.tar.xz
+<name>-cli.tar.xz   仅 CLI：php、LICENSE、BUILD-INFO.txt
+<name>-all.tar.xz   全部 SAPI：php、php-cgi、php-fpm、phpdbg，
+                    外加 php.ini-production/development 与 etc/ 下的 FPM 模板
 ```
 
-包内是 `php`、`LICENSE`、`BUILD-INFO.txt`。这是 **Linux/musl** 二进制，
-不是 Android/Bionic 构建；aarch64 版本在 Termux/Android 上实测可运行。
+其中 `<name>` 为 `php-7.3.33-zts-linux-<arch>-musl-static`。这是
+**Linux/musl** 二进制，不是 Android/Bionic 构建；aarch64 版本在
+Termux/Android 上实测可运行，x86_64 版本已在 qemu-user 下验证。
 
 ## 仓库结构
 

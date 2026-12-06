@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Configure PHP 7.3.33 for a fully static, ZTS, musl CLI build.
+# Configure PHP 7.3.33 for fully static, ZTS, musl builds of every SAPI.
 #
-# The argument list is the one that produced the known-good aarch64 binary,
-# with every path redirected to $MUSL_PREFIX (the original used a bionic
-# prefix for --with-freetype-dir, which is not reproducible on a Linux runner).
+# The argument list is the one that produced the known-good aarch64 CLI
+# binary, with every path redirected to $MUSL_PREFIX (the original used a
+# bionic prefix for --with-freetype-dir, which is not reproducible on a Linux
+# runner). CGI, FPM and phpdbg are enabled on top of it so that a single build
+# produces the full set of executables; all of them share the same php-src
+# tree and the same static libraries.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 setup_build_env
@@ -26,6 +29,7 @@ log "configure"
         --prefix="$MUSL_PREFIX" \
         --disable-shared --enable-static \
         --enable-maintainer-zts --enable-cli \
+        --enable-cgi --enable-fpm --enable-phpdbg \
         --enable-bcmath --enable-calendar --enable-ctype \
         --with-curl="$MUSL_PREFIX" \
         --enable-dom --enable-fileinfo --enable-filter --enable-ftp \

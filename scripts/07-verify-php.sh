@@ -38,4 +38,26 @@ log "php -m"
 log "extension and runtime checks"
 "$PHP_BIN" -n "$ROOT_DIR/tests/verify.php" | tee "$OUTPUT_DIR/verify.txt"
 
+log "other SAPIs"
+: > "$OUTPUT_DIR/sapi-versions.txt"
+for entry in "php-cgi:$SOURCE_DIR/sapi/cgi/php-cgi" \
+             "php-fpm:$SOURCE_DIR/sapi/fpm/php-fpm" \
+             "phpdbg:$SOURCE_DIR/sapi/phpdbg/phpdbg"; do
+    name="${entry%%:*}"
+    bin="${entry#*:}"
+    [ -x "$bin" ] || die "missing $bin"
+
+    file "$bin" | grep -q "statically linked" || die "$name is not statically linked"
+    readelf -l "$bin" | grep -q 'INTERP' && die "$name contains a program interpreter"
+    if readelf -d "$bin" 2>/dev/null | grep -q '(NEEDED)'; then
+        die "$name still has dynamic dependencies"
+    fi
+
+    "$bin" -n -v >> "$OUTPUT_DIR/sapi-versions.txt" 2>&1 \
+        || die "$name failed to run"
+    grep -q "PHP $PHP_VERSION" "$OUTPUT_DIR/sapi-versions.txt" \
+        || die "$name reports the wrong version"
+done
+cat "$OUTPUT_DIR/sapi-versions.txt"
+
 log "verification passed"
