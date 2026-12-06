@@ -4,9 +4,12 @@
 内置 `ds`、`igbinary`、`yaml`、`leveldb`、`pthreads`，主要面向
 PocketMine/Genisys/Zenith 这类需要 pthreads 的旧核心。
 
-首个目标平台是 `aarch64-linux-musl`（在 GitHub 的 `ubuntu-24.04-arm`
-原生 ARM Runner 上构建）。`x86_64-linux-musl` 的矩阵条目已预留，等 aarch64
-这一条跑通后再打开。
+两个目标平台都是原生构建：`aarch64-linux-musl` 跑在 GitHub 的
+`ubuntu-24.04-arm` 原生 ARM Runner 上，`x86_64-linux-musl` 跑在
+`ubuntu-24.04` 上。configure 的运行期探测在目标架构上直接执行，不使用 QEMU。
+
+aarch64 那一条已在 CI 跑通（约 8 分钟），产物下载到 Termux/Android 手机上
+原生运行，`tests/verify.php` 全部通过。
 
 ## 已验证基线
 
@@ -25,7 +28,7 @@ PocketMine/Genisys/Zenith 这类需要 pthreads 的旧核心。
 
 ```
 php-7.3.33-zts-linux-aarch64-musl-static.tar.xz
-php-7.3.33-zts-linux-x86_64-musl-static.tar.xz   # 尚未启用
+php-7.3.33-zts-linux-x86_64-musl-static.tar.xz
 ```
 
 包内是 `php`、`LICENSE`、`BUILD-INFO.txt`。这是 **Linux/musl** 二进制，

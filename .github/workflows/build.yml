@@ -27,15 +27,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # aarch64 first: it matches the machine that produced the reference
-        # build, so configure's run-time probes execute natively.
-        # Add the x86_64 entry (ubuntu-24.04 / x86_64-linux-musl) once this
-        # leg is green.
+        # Both legs build natively: the aarch64 entry reproduces the original
+        # Termux build, the x86_64 entry covers the same recipes on the more
+        # common host. Configure's run-time probes execute on the target
+        # architecture either way, so no QEMU is involved.
         include:
           - name: linux-aarch64-musl
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
             artifact: php-7.3.33-zts-linux-aarch64-musl-static
+
+          - name: linux-x86_64-musl
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static
 
     env:
       TARGET: ${{ matrix.target }}
