@@ -19,6 +19,9 @@ OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
 MUSL_ARCH="${TARGET%%-linux-musl}"
 JOBS="${JOBS:-$(nproc)}"
 
+# Every script may write reports here; 08 ships the whole directory.
+mkdir -p "$OUTPUT_DIR"
+
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 log()  { printf '\n==> %s\n' "$*"; }
 note() { printf '    %s\n' "$*"; }

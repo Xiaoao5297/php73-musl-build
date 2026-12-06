@@ -8,7 +8,6 @@ STAGE_ROOT="$BUILD_ROOT/stage"
 STAGE="$STAGE_ROOT/$ARTIFACT_NAME"
 PHP_BIN="$SOURCE_DIR/sapi/cli/php"
 
-mkdir -p "$OUTPUT_DIR"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
