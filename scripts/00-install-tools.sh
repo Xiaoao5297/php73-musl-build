@@ -41,14 +41,40 @@ log "apt-get install"
 $SUDO apt-get install -y --no-install-recommends "${PACKAGES[@]}"
 
 if [ "$CROSS_EXEC" = 1 ]; then
-    log "enable qemu-arm binfmt handler"
+    log "prepare qemu-arm binfmt handler"
+
+    # /proc/sys/fs/binfmt_misc is not always mounted on the hosted runners.
+    if [ ! -e /proc/sys/fs/binfmt_misc/register ]; then
+        $SUDO modprobe binfmt_misc 2>/dev/null || true
+        $SUDO mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc 2>/dev/null || true
+    fi
     $SUDO systemctl restart systemd-binfmt 2>/dev/null || true
+
     if [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
-        $SUDO update-binfmts --import qemu-arm 2>/dev/null || true
+        # binfmt-support ships /usr/share/binfmts/qemu-arm; importing all
+        # definitions is what its own postinst does.
+        $SUDO update-binfmts --import 2>/dev/null || true
         $SUDO update-binfmts --enable qemu-arm 2>/dev/null || true
     fi
-    [ -e /proc/sys/fs/binfmt_misc/qemu-arm ] \
-        || die "qemu-arm binfmt handler is not registered"
+
+    if [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+        # Last resort: register the ELF32 ARM EABI handler by hand (magic and
+        # mask are the ones Debian's qemu-arm definition uses).
+        {
+            printf ':qemu-arm:M::'
+            printf '\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00'
+            printf ':'
+            printf '\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff'
+            printf ':/usr/bin/qemu-arm-static:F\n'
+        } | $SUDO tee /proc/sys/fs/binfmt_misc/register >/dev/null 2>&1 || true
+    fi
+
+    if [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+        $SUDO ls /proc/sys/fs/binfmt_misc/ || true
+        ls -l /usr/bin/qemu-arm-static 2>/dev/null || true
+        $SUDO update-binfmts --display qemu-arm 2>&1 | head -20 || true
+        die "qemu-arm binfmt handler is not registered"
+    fi
     note "qemu-arm binfmt handler ready"
 fi
 
