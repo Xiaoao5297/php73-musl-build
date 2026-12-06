@@ -17,6 +17,10 @@ unpack() { # name tarball -> prints directory
     printf '%s\n' "$dest"
 }
 
+# The :PATH type matters. jpeg-turbo ships its own GNUInstallDirs copy that
+# re-declares CMAKE_INSTALL_LIBDIR as a PATH cache entry; an untyped relative
+# -D value then gets resolved against the caller's CWD instead of the prefix,
+# so libjpeg.a lands in $PWD/lib. Typed PATH keeps it relative to the prefix.
 cmake_build() { # name dir cmake args...
     local name="$1" dir="$2"
     shift 2
@@ -25,7 +29,7 @@ cmake_build() { # name dir cmake args...
         set -x
         cmake -S "$dir" -B "$dir/build" \
             -DCMAKE_INSTALL_PREFIX="$MUSL_PREFIX" \
-            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_INSTALL_LIBDIR:PATH=lib \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_COMPILER="$CC" \
             -DCMAKE_CXX_COMPILER="$CXX" \
