@@ -26,20 +26,24 @@ aarch64 那一条已在 CI 跑通（约 8 分钟），产物下载到 Termux/And
 
 ## 产物
 
-每个架构产出两个包：
+每个架构产出四个包（两个变体 × 是否 strip）：
 
 ```
-<name>-cli.tar.xz   仅 CLI：php、LICENSE、BUILD-INFO.txt
-<name>-all.tar.xz   CLI/CGI/FPM/phpdbg 四件套，
-                    外加 php.ini-production/development 与 etc/ 下的 FPM 模板
+<name>-cli.tar.xz          CLI，含 pthreads（PocketMine/Zenith 用这个）
+<name>-cli-debug.tar.xz    同上，未 strip，带 DWARF 4 调试信息
+<name>-phpdbg.tar.xz       phpdbg 调试器，未 strip 的见 -phpdbg-debug
+<name>-phpdbg-debug.tar.xz
 ```
 
-其中 `<name>` 为 `php-7.3.33-zts-linux-<arch>-musl-static`。
+其中 `<name>` 为 `php-7.3.33-zts-linux-<arch>-musl-static`。每个包内是
+对应二进制、`LICENSE` 和 `BUILD-INFO.txt`（写明变体、是否带符号）。
 
-两个包不是简单的裁剪关系：pthreads 扩展在 MINIT 阶段就拒绝 `cgi`/`fpm`
-（只允许 `cli`、`phpdbg`），所以 `-all` 包必须不编译 pthreads，否则
-`php-cgi`/`php-fpm` 启动即致命错误。需要 pthreads、跑 PocketMine/Zenith
-时请用 `-cli` 包；需要 Web 部署时用 `-all` 包。
+`cli` 与 `phpdbg` 必须分开编译：pthreads 在 MINIT 阶段只允许 `cli`、
+`phpdbg`、`homegear`，并且明确标注 phpdbg "needs work"，因此 `phpdbg`
+变体不带 pthreads。需要线程、跑 PocketMine/Zenith 时用 `cli` 包。
+
+调试包与发布包来自同一份 `-O2` 编译产物，只是不执行 strip，所以两者的
+机器码一致，便于用发布包复现、用调试包分析符号。
 
 这是 **Linux/musl** 二进制，不是 Android/Bionic 构建；aarch64 版本在
 Termux/Android 上实测可运行，x86_64 版本已在 qemu-user 下验证。

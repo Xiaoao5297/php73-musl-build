@@ -17,13 +17,13 @@ SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src-$VARIANT}"
 LOG_DIR="${LOG_DIR:-$BUILD_ROOT/logs}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
 MUSL_ARCH="${TARGET%%-linux-musl}"
-# Two build variants are produced per target: "cli" bundles pthreads (which
-# only supports the CLI and phpdbg SAPIs), "all" bundles CGI/FPM/phpdbg and
-# therefore must leave pthreads out.
+# Two build variants are produced per target: "cli" bundles the CLI SAPI with
+# pthreads (the PocketMine/Zenith recipe), "phpdbg" bundles the phpdbg SAPI.
+# pthreads refuses to start under cgi/fpm, so it is only enabled for the CLI.
 VARIANT="${VARIANT:-cli}"
 case "$VARIANT" in
-    cli|all) ;;
-    *) echo "ERROR: VARIANT must be cli or all, got '$VARIANT'" >&2; exit 2 ;;
+    cli|phpdbg) ;;
+    *) echo "ERROR: VARIANT must be cli or phpdbg, got '$VARIANT'" >&2; exit 2 ;;
 esac
 JOBS="${JOBS:-$(nproc)}"
 

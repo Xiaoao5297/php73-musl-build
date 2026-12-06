@@ -11,8 +11,8 @@ log "make -j$JOBS"
     make -j"$JOBS"
 ) >"$LOG_DIR/make.log" 2>&1 || fail_log make
 
-if [ "$VARIANT" = all ]; then
-    sapis="cli/php cgi/php-cgi fpm/php-fpm phpdbg/phpdbg"
+if [ "$VARIANT" = phpdbg ]; then
+    sapis="phpdbg/phpdbg"
 else
     sapis="cli/php"
 fi

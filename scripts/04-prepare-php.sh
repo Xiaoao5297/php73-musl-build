@@ -18,9 +18,11 @@ done
 
 log "graft extensions into ext/ ($VARIANT variant)"
 for name in ds igbinary yaml leveldb pthreads; do
-    if [ "$name" = pthreads ] && [ "$VARIANT" = all ]; then
-        # pthreads rejects cgi/fpm at MINIT, so the all-SAPI build omits it.
-        note "pthreads skipped (variant all)"
+    if [ "$name" = pthreads ] && [ "$VARIANT" = phpdbg ]; then
+        # pthreads only whitelists cli/phpdbg and is "not really supported"
+        # under phpdbg; the debugger build leaves it out so that phpdbg is
+        # usable without a thread module that can abort it at MINIT.
+        note "pthreads skipped (variant phpdbg)"
         continue
     fi
     rm -rf "$SOURCE_DIR/ext/$name"

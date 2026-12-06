@@ -1,0 +1,30 @@
+<?php
+// Runtime checks for the phpdbg variant: it must work as a debugger and must
+// not carry pthreads, whose phpdbg support is marked "needs work" upstream.
+
+$fail = 0;
+function check($ok, $msg)
+{
+    global $fail;
+    if ($ok) {
+        echo "ok   $msg\n";
+    } else {
+        echo "FAIL $msg\n";
+        $fail++;
+    }
+}
+
+check(PHP_VERSION === '7.3.33', 'php version is 7.3.33');
+check(defined('PHP_ZTS') && PHP_ZTS === 1, 'ZTS is enabled');
+check(PHP_SAPI === 'phpdbg', 'running under phpdbg (got ' . PHP_SAPI . ')');
+check(!extension_loaded('pthreads'), 'pthreads is absent');
+
+foreach (array('ds', 'igbinary', 'yaml', 'leveldb') as $ext) {
+    check(extension_loaded($ext), "extension $ext is loaded");
+}
+check(class_exists('Ds\\Vector'), 'Ds\\Vector exists');
+check(function_exists('yaml_emit'), 'yaml_emit exists');
+check(class_exists('LevelDB'), 'LevelDB exists');
+
+echo $fail === 0 ? "phpdbg checks passed\n" : "$fail check(s) failed\n";
+exit($fail === 0 ? 0 : 1);

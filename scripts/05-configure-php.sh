@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Configure PHP 7.3.33 for fully static, ZTS, musl builds of every SAPI.
+# Configure PHP 7.3.33 for a fully static, ZTS, musl build of one variant.
 #
 # The argument list is the one that produced the known-good aarch64 CLI
 # binary, with every path redirected to $MUSL_PREFIX (the original used a
 # bionic prefix for --with-freetype-dir, which is not reproducible on a Linux
-# runner). CGI, FPM and phpdbg are enabled on top of it so that a single build
-# produces the full set of executables; all of them share the same php-src
-# tree and the same static libraries.
+# runner). "cli" builds the CLI SAPI with pthreads; "phpdbg" builds the
+# phpdbg SAPI without pthreads (its phpdbg support is marked "needs work"
+# upstream).
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 setup_build_env
@@ -21,14 +21,19 @@ if grep -qE '(-L/usr/lib|/usr/lib/[a-z0-9_]+-linux-gnu)' "$LOG_DIR/pkg-config-cu
     die "pkg-config resolved host paths for libcurl"
 fi
 
-if [ "$VARIANT" = all ]; then
-    SAPI_FLAGS="--enable-maintainer-zts --enable-cli --enable-cgi --enable-fpm --enable-phpdbg"
-    # pthreads only supports cli/phpdbg; enabling it breaks cgi and fpm.
+if [ "$VARIANT" = phpdbg ]; then
+    SAPI_FLAGS="--enable-maintainer-zts --enable-phpdbg"
+    # pthreads lists phpdbg as "not really supported, needs work"; leave it
+    # out so the debugger never hits its MINIT bailout.
     THREADS_FLAG=""
 else
     SAPI_FLAGS="--enable-maintainer-zts --enable-cli"
     THREADS_FLAG="--enable-pthreads"
 fi
+
+# Keep DWARF in every binary: the release archive strips it, the debug archive
+# ships it untouched. DWARF 4 keeps older gdb/objdump builds happy.
+export CFLAGS="$CFLAGS -g -gdwarf-4"
 
 log "configure ($VARIANT variant)"
 (

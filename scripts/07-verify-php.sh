@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
-# Prove the artifact is what we claim: right machine, fully static, ZTS, extensions working.
+# Prove the artifact is what we claim: right machine, fully static, working.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
-
-PHP_BIN="$SOURCE_DIR/sapi/cli/php"
-[ -x "$PHP_BIN" ] || die "no CLI binary at $PHP_BIN"
 
 case "$MUSL_ARCH" in
     aarch64) EXPECT_MACHINE="AArch64" ;;
     x86_64)  EXPECT_MACHINE="Advanced Micro Devices X86-64" ;;
     *) die "unknown arch: $MUSL_ARCH" ;;
 esac
+
+# phpdbg spells its version flag -V; its -v only disables quietness and would
+# drop into the interactive debugger.
+if [ "$VARIANT" = phpdbg ]; then
+    MAIN_BIN="$SOURCE_DIR/sapi/phpdbg/phpdbg"
+    MAIN_ARGS=(-n -V)
+    MAIN_NAME="phpdbg"
+else
+    MAIN_BIN="$SOURCE_DIR/sapi/cli/php"
+    MAIN_ARGS=(-n -v)
+    MAIN_NAME="php"
+fi
+[ -x "$MAIN_BIN" ] || die "no $MAIN_NAME binary at $MAIN_BIN"
 
 require_static() {
     local bin="$1" name="$2"
@@ -25,66 +35,35 @@ require_static() {
 }
 
 log "ELF ($VARIANT variant)"
-file "$PHP_BIN"
-readelf -h "$PHP_BIN" | grep "Machine:" | tee "$OUTPUT_DIR/elf-header.txt"
+file "$MAIN_BIN" | tee "$OUTPUT_DIR/elf-header.txt"
+readelf -h "$MAIN_BIN" | grep "Machine:" | tee -a "$OUTPUT_DIR/elf-header.txt"
 
 grep -q "$EXPECT_MACHINE" "$OUTPUT_DIR/elf-header.txt" \
     || die "wrong ELF machine (expected $EXPECT_MACHINE)"
-require_static "$PHP_BIN" "CLI"
+require_static "$MAIN_BIN" "$MAIN_NAME"
 note "no INTERP, no NEEDED"
 
-log "php -v"
-"$PHP_BIN" -n -v | tee "$OUTPUT_DIR/php-v.txt"
+log "$MAIN_NAME version"
+"$MAIN_BIN" "${MAIN_ARGS[@]}" | tee "$OUTPUT_DIR/$MAIN_NAME-version.txt"
+grep -q "PHP $PHP_VERSION" "$OUTPUT_DIR/$MAIN_NAME-version.txt" \
+    || die "$MAIN_NAME reports the wrong version"
 
-log "php -m"
-"$PHP_BIN" -n -m | tee "$OUTPUT_DIR/php-m.txt"
-
-if [ "$VARIANT" = all ]; then
-    log "extension and runtime checks (without pthreads)"
-    "$PHP_BIN" -n "$ROOT_DIR/tests/verify.php" --no-pthreads | tee "$OUTPUT_DIR/verify.txt"
+if [ "$VARIANT" = phpdbg ]; then
+    log "phpdbg runtime checks"
+    set +e
+    "$MAIN_BIN" -n -qrr "$ROOT_DIR/tests/phpdbg-check.php" 2>&1 \
+        | tee "$OUTPUT_DIR/verify.txt"
+    rc=${PIPESTATUS[0]}
+    set -e
+    [ "$rc" -eq 0 ] || die "phpdbg exited with $rc"
+    grep -q "phpdbg checks passed" "$OUTPUT_DIR/verify.txt" \
+        || die "phpdbg did not reach the end of the checks"
 else
+    log "php -m"
+    "$MAIN_BIN" -n -m | tee "$OUTPUT_DIR/php-m.txt"
+
     log "extension and runtime checks"
-    "$PHP_BIN" -n "$ROOT_DIR/tests/verify.php" | tee "$OUTPUT_DIR/verify.txt"
-fi
-
-if [ "$VARIANT" = all ]; then
-    log "other SAPIs"
-    : > "$OUTPUT_DIR/sapi-versions.txt"
-    for entry in "php-cgi:$SOURCE_DIR/sapi/cgi/php-cgi:-n:-v" \
-                 "php-fpm:$SOURCE_DIR/sapi/fpm/php-fpm:-n:-v" \
-                 "phpdbg:$SOURCE_DIR/sapi/phpdbg/phpdbg:-n:-V"; do
-        name="${entry%%:*}"
-        rest="${entry#*:}"
-        bin="${rest%%:*}"
-        rest="${rest#*:}"
-        # phpdbg spells its version flag -V; its -v only disables quietness
-        # and would drop into the interactive debugger.
-        opt1="${rest%%:*}"
-        opt2="${rest#*:}"
-
-        [ -x "$bin" ] || die "missing $bin"
-        require_static "$bin" "$name"
-
-        # Keep each SAPI's output separate so a failure shows which binary
-        # broke and why; "set +e" is needed to observe the exit status.
-        set +e
-        "$bin" "$opt1" "$opt2" > "$OUTPUT_DIR/$name-version.txt" 2>&1
-        rc=$?
-        set -e
-        note "$name: exit $rc"
-        cat "$OUTPUT_DIR/$name-version.txt"
-        cat "$OUTPUT_DIR/$name-version.txt" >> "$OUTPUT_DIR/sapi-versions.txt"
-
-        if [ "$rc" -ne 0 ]; then
-            echo "::error title=$name::exit status $rc"
-            die "$name failed to run"
-        fi
-        grep -q "PHP $PHP_VERSION" "$OUTPUT_DIR/$name-version.txt" \
-            || die "$name reports the wrong version"
-        if grep -qi "not supported by pthreads" "$OUTPUT_DIR/$name-version.txt"; then
-            die "$name still contains pthreads"
-        fi
-    done
+    "$MAIN_BIN" -n "$ROOT_DIR/tests/verify.php" | tee "$OUTPUT_DIR/verify.txt"
 fi
 
 log "verification passed"

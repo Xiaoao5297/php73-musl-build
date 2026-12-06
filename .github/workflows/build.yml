@@ -32,33 +32,34 @@ jobs:
         # common host. Configure's run-time probes execute on the target
         # architecture either way, so no QEMU is involved.
         #
-        # Each architecture is built twice, because pthreads refuses to start
-        # under the cgi and fpm SAPIs: "cli" bundles pthreads, "all" bundles
-        # cgi/fpm/phpdbg without it.
+        # Each architecture is built twice: "cli" ships the PocketMine/Zenith
+        # CLI with pthreads, "phpdbg" ships the debugger SAPI without pthreads
+        # (pthreads marks phpdbg as "needs work" and rejects cgi/fpm outright).
+        # Every job publishes a stripped and an unstripped archive.
         include:
           - name: linux-aarch64-musl / cli
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
             variant: cli
-            artifact: php-7.3.33-zts-linux-aarch64-musl-static-cli
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static
 
-          - name: linux-aarch64-musl / all
+          - name: linux-aarch64-musl / phpdbg
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
-            variant: all
-            artifact: php-7.3.33-zts-linux-aarch64-musl-static-all
+            variant: phpdbg
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static
 
           - name: linux-x86_64-musl / cli
             runner: ubuntu-24.04
             target: x86_64-linux-musl
             variant: cli
-            artifact: php-7.3.33-zts-linux-x86_64-musl-static-cli
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static
 
-          - name: linux-x86_64-musl / all
+          - name: linux-x86_64-musl / phpdbg
             runner: ubuntu-24.04
             target: x86_64-linux-musl
-            variant: all
-            artifact: php-7.3.33-zts-linux-x86_64-musl-static-all
+            variant: phpdbg
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static
 
     env:
       TARGET: ${{ matrix.target }}
@@ -125,6 +126,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
+          name: ${{ matrix.artifact }}-${{ matrix.variant }}
           path: output/*
           retention-days: 30
