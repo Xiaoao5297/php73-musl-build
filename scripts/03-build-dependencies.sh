@@ -236,6 +236,10 @@ build_snappy() {
 build_leveldb() {
     local d
     d="$(unpack leveldb leveldb-1.23.tar.gz)"
+    # The only executable target, leveldbutil, is not installed and not needed.
+    # Zig's linker driver crashes on it here (static libc++ + snappy), so drop it.
+    sed -i '/add_executable(leveldbutil/,/^)/d; /target_link_libraries(leveldbutil leveldb)/d' \
+        "$d/CMakeLists.txt"
     cmake_build leveldb "$d" \
         -DBUILD_SHARED_LIBS=OFF \
         -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF \
