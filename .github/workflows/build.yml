@@ -27,10 +27,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both legs build natively: the aarch64 entry reproduces the original
+        # Two legs build natively: the aarch64 entry reproduces the original
         # Termux build, the x86_64 entry covers the same recipes on the more
         # common host. Configure's run-time probes execute on the target
         # architecture either way, so no QEMU is involved.
+        #
+        # armv7 (32-bit hard-float, matching Android's armeabi-v7a) has no
+        # GitHub runner, so the aarch64 runner executes its probes through
+        # qemu-arm via binfmt_misc; 00-install-tools.sh registers the handler
+        # and 01-setup-zig.sh refuses to continue if execution does not work.
         #
         # Each architecture is built twice: "cli" ships the PocketMine/Zenith
         # CLI with pthreads, "phpdbg" ships the debugger SAPI without pthreads
@@ -60,6 +65,18 @@ jobs:
             target: x86_64-linux-musl
             variant: phpdbg
             artifact: php-7.3.33-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            artifact: php-7.3.33-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            artifact: php-7.3.33-zts-linux-armv7-musl-static
 
     env:
       TARGET: ${{ matrix.target }}

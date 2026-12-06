@@ -53,7 +53,7 @@ package_one() {
     if [ "$debug" = 0 ]; then
         local before
         before="$(stat -c %s "$dir/$BIN_NAME")"
-        strip "$dir/$BIN_NAME"
+        strip_tool "$dir/$BIN_NAME"
         note "$out: $before -> $(stat -c %s "$dir/$BIN_NAME") bytes (stripped)"
     else
         note "$out: $(stat -c %s "$dir/$BIN_NAME") bytes (unstripped)"

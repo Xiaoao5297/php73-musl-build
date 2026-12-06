@@ -6,6 +6,7 @@ source "$(dirname "$0")/lib.sh"
 case "$MUSL_ARCH" in
     aarch64) EXPECT_MACHINE="AArch64" ;;
     x86_64)  EXPECT_MACHINE="Advanced Micro Devices X86-64" ;;
+    armv7)   EXPECT_MACHINE="ARM" ;;
     *) die "unknown arch: $MUSL_ARCH" ;;
 esac
 

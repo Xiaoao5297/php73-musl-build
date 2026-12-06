@@ -82,3 +82,25 @@ chmod +x "$TOOLCHAIN_DIR"/zigcc "$TOOLCHAIN_DIR"/zigcxx \
          "$TOOLCHAIN_DIR"/zigar "$TOOLCHAIN_DIR"/zigranlib
 
 "$TOOLCHAIN_DIR/zigcc" --version
+
+# Configure decides cross-compiling by looking at --host, which we deliberately
+# do not pass (the wrapper targets another CPU, but probes must still run).
+# Prove that the kernel can execute a freshly built ARM binary before the long
+# dependency build starts.
+if [ "$CROSS_EXEC" = 1 ]; then
+    log "check that $TARGET binaries execute"
+    probe_dir="$BUILD_ROOT/exec-probe"
+    mkdir -p "$probe_dir"
+    printf '#include <stdio.h>\nint main(void) { return 42; }\n' > "$probe_dir/probe.c"
+    "$TOOLCHAIN_DIR/zigcc" -static -O2 "$probe_dir/probe.c" -o "$probe_dir/probe" \
+        || die "cannot compile the $TARGET execution probe"
+    file "$probe_dir/probe" | grep -qi 'ARM' \
+        || die "execution probe is not an ARM binary"
+    set +e
+    "$probe_dir/probe"
+    probe_rc=$?
+    set -e
+    [ "$probe_rc" -eq 42 ] \
+        || die "$TARGET binaries do not execute here (exit $probe_rc); check qemu-arm/binfmt"
+    note "qemu-arm execution works"
+fi

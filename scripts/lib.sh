@@ -16,7 +16,19 @@ ZIG_DIR="${ZIG_DIR:-$BUILD_ROOT/tools/zig}"
 SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src-$VARIANT}"
 LOG_DIR="${LOG_DIR:-$BUILD_ROOT/logs}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
-MUSL_ARCH="${TARGET%%-linux-musl}"
+# Map the Zig target to the name used in artifacts and to the naming that
+# OpenSSL's Configure expects. armv7 is the 32-bit hard-float ABI that matches
+# Android's armeabi-v7a (Zig target arm-linux-musleabihf).
+case "$TARGET" in
+    aarch64-linux-musl)   MUSL_ARCH=aarch64; OPENSSL_TARGET=linux-aarch64 ;;
+    x86_64-linux-musl)    MUSL_ARCH=x86_64;  OPENSSL_TARGET=linux-x86_64 ;;
+    arm-linux-musleabihf) MUSL_ARCH=armv7;   OPENSSL_TARGET=linux-armv4 ;;
+    *) echo "ERROR: unsupported TARGET '$TARGET'" >&2; exit 2 ;;
+esac
+# 32-bit ARM binaries cannot run on an aarch64 runner without qemu-arm, so the
+# build relies on binfmt_misc for configure's run-time probes.
+CROSS_EXEC=0
+case "$TARGET" in arm-*) CROSS_EXEC=1 ;; esac
 # Two build variants are produced per target: "cli" bundles the CLI SAPI with
 # pthreads (the PocketMine/Zenith recipe), "phpdbg" bundles the phpdbg SAPI.
 # pthreads refuses to start under cgi/fpm, so it is only enabled for the CLI.
@@ -26,6 +38,21 @@ case "$VARIANT" in
     *) echo "ERROR: VARIANT must be cli or phpdbg, got '$VARIANT'" >&2; exit 2 ;;
 esac
 JOBS="${JOBS:-$(nproc)}"
+
+# GNU strip from the host's binutils is not guaranteed to know every ELF
+# machine (an arm64 binutils may lack the 32-bit ARM backend). llvm-strip is
+# multi-target, so prefer it whenever it is installed; fall back to strip for
+# native targets, where the host backend always matches. Resolve lazily, since
+# 00 may install LLVM after this file is sourced.
+strip_tool() {
+    if command -v llvm-strip >/dev/null 2>&1; then
+        llvm-strip "$@"
+    elif compgen -G "/usr/lib/llvm-*/bin/llvm-strip" >/dev/null 2>&1; then
+        "$(ls -1 /usr/lib/llvm-*/bin/llvm-strip | sort -V | tail -n 1)" "$@"
+    else
+        strip "$@"
+    fi
+}
 
 # Every script may write reports here; 08 ships the whole directory.
 mkdir -p "$OUTPUT_DIR"

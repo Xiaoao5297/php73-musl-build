@@ -4,12 +4,16 @@
 内置 `ds`、`igbinary`、`yaml`、`leveldb`、`pthreads`，主要面向
 PocketMine/Genisys/Zenith 这类需要 pthreads 的旧核心。
 
-两个目标平台都是原生构建：`aarch64-linux-musl` 跑在 GitHub 的
-`ubuntu-24.04-arm` 原生 ARM Runner 上，`x86_64-linux-musl` 跑在
-`ubuntu-24.04` 上。configure 的运行期探测在目标架构上直接执行，不使用 QEMU。
+三个目标：`aarch64-linux-musl` 与 `x86_64-linux-musl` 都是原生构建
+（分别跑在 `ubuntu-24.04-arm` 和 `ubuntu-24.04` 上，configure 的运行期
+探测在目标架构直接执行）。`armv7`（`arm-linux-musleabihf`，对应 Android
+的 armeabi-v7a）没有 GitHub Runner，因此借用 aarch64 Runner，通过
+`qemu-arm-static` + binfmt_misc 执行 configure 探测；构建开始前会先编译并
+运行一个 ARM 探针，跑不起来就直接失败，不会产出可疑的半成品。
 
-aarch64 那一条已在 CI 跑通（约 8 分钟），产物下载到 Termux/Android 手机上
-原生运行，`tests/verify.php` 全部通过。
+aarch64 与 x86_64 均已跑通并在目标/模拟环境实测；armv7 是 32 位硬浮点，
+静态链接，可运行在 ARMv7 及以上设备（含大部分仍在使用 armeabi-v7a 的
+Android 设备）。
 
 ## 已验证基线
 

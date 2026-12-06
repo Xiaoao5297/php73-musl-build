@@ -51,7 +51,7 @@ build_zlib() {
     (
         set -x
         cd "$d"
-        CHOST="$MUSL_ARCH-linux-musl" ./configure --prefix="$MUSL_PREFIX" --static
+        CHOST="$TARGET" ./configure --prefix="$MUSL_PREFIX" --static
         make -j"$JOBS"
         make install
     ) >"$LOG_DIR/zlib.log" 2>&1 || fail_log zlib
@@ -64,7 +64,7 @@ build_openssl() {
     (
         set -x
         cd "$d"
-        perl ./Configure "linux-$MUSL_ARCH" \
+        perl ./Configure "$OPENSSL_TARGET" \
             --prefix="$MUSL_PREFIX" \
             --openssldir="$MUSL_PREFIX/ssl" \
             no-shared no-tests no-engine no-dso no-async \
@@ -127,12 +127,20 @@ build_libzip() {
 
 build_gmp() {
     local d
+    local extra=()
     d="$(unpack gmp gmp-6.2.1.tar.xz)"
     log "gmp"
+    # gmp's configure picks its assembly paths from config.guess (uname), which
+    # reports the aarch64 runner even when the compiler emits ARMv7. Disable
+    # assembly for armv7 instead of feeding it the wrong .S files.
+    if [ "$MUSL_ARCH" = armv7 ]; then
+        extra+=(--disable-assembly)
+    fi
     (
         set -x
         cd "$d"
-        ./configure --prefix="$MUSL_PREFIX" --disable-shared --enable-static
+        ./configure --prefix="$MUSL_PREFIX" --disable-shared --enable-static \
+            "${extra[@]}"
         make -j"$JOBS"
         make install
     ) >"$LOG_DIR/gmp.log" 2>&1 || fail_log gmp
