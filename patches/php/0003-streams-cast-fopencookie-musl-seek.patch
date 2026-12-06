@@ -5,7 +5,7 @@
  }
  # else
 -static int stream_cookie_seeker(void *cookie, zend_off_t position, int whence)
-+static int stream_cookie_seeker(void *cookie, long *position, int whence)
++static int stream_cookie_seeker(void *cookie, off_t *position, int whence)
  {
 -
 -	return php_stream_seek((php_stream *)cookie, position, whence);
