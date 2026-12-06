@@ -1,0 +1,44 @@
+--- a/ext/iconv/config.m4
++++ b/ext/iconv/config.m4
+@@ -13,27 +13,23 @@
+ 
+   if test "$iconv_avail" != "no"; then
+     if test -z "$ICONV_DIR"; then
+-      for i in /usr/local /usr; do
+-        if test -f "$i/include/iconv.h" || test -f "$i/include/giconv.h"; then
+-          PHP_ICONV_PREFIX="$i"
+-          break
+-        fi
+-      done
+-      if test -z "$PHP_ICONV_PREFIX"; then
+-        PHP_ICONV_PREFIX="/usr"
+-      fi
++      dnl iconv comes from the C library itself (as with musl).  Do not search
++      dnl the host /usr/local and /usr prefixes: on a cross build their headers
++      dnl and libraries may belong to a different libc and poison every later
++      dnl compile with -I/usr/include / -L/usr/lib.
++      PHP_ICONV_PREFIX=""
++      PHP_ICONV_H_PATH="iconv.h"
+     else
+       PHP_ICONV_PREFIX="$ICONV_DIR"
+-    fi
+-
+-    CFLAGS="-I$PHP_ICONV_PREFIX/include $CFLAGS"
+-    LDFLAGS="-L$PHP_ICONV_PREFIX/$PHP_LIBDIR $LDFLAGS"
++      CFLAGS="-I$PHP_ICONV_PREFIX/include $CFLAGS"
++      LDFLAGS="-L$PHP_ICONV_PREFIX/$PHP_LIBDIR $LDFLAGS"
+ 
+-    if test -r "$PHP_ICONV_PREFIX/include/giconv.h"; then
+-      PHP_ICONV_H_PATH="$PHP_ICONV_PREFIX/include/giconv.h"
+-    else
+-      PHP_ICONV_H_PATH="$PHP_ICONV_PREFIX/include/iconv.h"
+-	fi
++      if test -r "$PHP_ICONV_PREFIX/include/giconv.h"; then
++        PHP_ICONV_H_PATH="$PHP_ICONV_PREFIX/include/giconv.h"
++      else
++        PHP_ICONV_H_PATH="$PHP_ICONV_PREFIX/include/iconv.h"
++      fi
++    fi
+ 
+     AC_MSG_CHECKING([if iconv is glibc's])
+     AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <gnu/libc-version.h>]], [[gnu_get_libc_version();]])],[

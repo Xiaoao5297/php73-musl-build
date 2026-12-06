@@ -60,7 +60,7 @@ tests/verify.php                  运行时检查
 PHP 7.3 自带 oniguruma/pcre2/libsqlite3，因此**不需要**外部
 `oniguruma/pcre2/sqlite3`；`EXTRA_LIBS` 里也没有 `-lonig/-lpcre2/-lsqlite3`。
 
-## 相对本机成功记录的四处刻意差异
+## 相对本机成功记录的五处刻意差异
 
 1. **freetype 统一走 musl 前缀**。原构建 `--with-freetype-dir` 指向的是
    Termux bionic 前缀，靠 `-L musl/lib` 先命中才没出错。CI 里统一用
@@ -72,6 +72,12 @@ PHP 7.3 自带 oniguruma/pcre2/libsqlite3，因此**不需要**外部
 3. **libzip 用 CMake 构建**（1.10 起已移除 autotools），关闭所有加密后端，
    只保留 zlib。
 4. **jpeg-turbo 关闭 SIMD**，避免在 ARM Runner 上引入额外的汇编工具链依赖。
+5. **iconv 只用 libc 内置实现**。musl 的 iconv 在 libc 里；PHP 7.3 的
+   `ext/iconv` 在没给 `--with-iconv=DIR` 时会去 `/usr/local /usr` 找头文件，
+   在 Ubuntu runner 上会命中 glibc 的 `/usr/include` 并把
+   `-I/usr/include -L/usr/lib` 加进全局 CFLAGS/LDFLAGS，后续所有探测都会
+   读到 glibc 头文件（表现为 igbinary 的 `stdbool.h not exists`）。补丁
+   `0004-iconv-libc-no-host-include.patch` 让 libc 内置时不再搜索宿主前缀。
 
 另外，`EXTRA_LIBS` 会被包进 `-Wl,--start-group ... -Wl,--end-group`：
 静态归档对顺序敏感，而记录里的 `-lstdc++ -lsnappy ...` 是手工加进 Makefile 的。
