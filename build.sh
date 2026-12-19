@@ -7,8 +7,8 @@
 #   ./build.sh --version <version> [--arch <architecture>]
 #
 # Version is required. Architecture is optional; when omitted, the current
-# machine architecture is used. Both the "cli" (with pthreads) and "phpdbg"
-# (without pthreads) variants are built and packaged.
+# machine architecture is used. Both the "cli" (with the thread extension) and
+# "phpdbg" (without it) variants are built and packaged.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,13 +28,13 @@ usage() {
           省略时自动使用当前机器架构: $(detect_target 2>/dev/null || echo "未知 ($(uname -m))")
 
 示例:
-  ./build.sh 8.0.30
-  ./build.sh 8.0.30 aarch64
-  ./build.sh armv7 8.0.30
+  ./build.sh 8.3.38
+  ./build.sh 8.1.34 aarch64
+  ./build.sh armv7 7.2.34
   ./build.sh --version 7.3.33 --arch x86_64
 
 说明:
-  每个架构和版本会依次构建 cli（含 pthreads）与 phpdbg（不含 pthreads）两个变体，
+  每个架构和版本会依次构建 cli（含线程扩展）与 phpdbg（不含线程扩展）两个变体，
   最终压缩包输出到 output/ 目录。
 EOF
 }

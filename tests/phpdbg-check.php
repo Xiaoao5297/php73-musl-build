@@ -1,6 +1,7 @@
 <?php
 // Runtime checks for the phpdbg variant: it must work as a debugger and must
-// not carry pthreads, whose phpdbg support is marked "needs work" upstream.
+// not carry the thread extension (pthreads/pmmpthread), whose phpdbg support
+// is marked "needs work" upstream.
 
 $fail = 0;
 function check($ok, $msg)
@@ -18,7 +19,8 @@ $expectedVersion = getenv('EXPECTED_PHP_VERSION') ?: '7.3.33';
 check(PHP_VERSION === $expectedVersion, "php version is $expectedVersion");
 check(defined('PHP_ZTS') && PHP_ZTS === 1, 'ZTS is enabled');
 check(PHP_SAPI === 'phpdbg', 'running under phpdbg (got ' . PHP_SAPI . ')');
-check(!extension_loaded('pthreads'), 'pthreads is absent');
+$threadExt = PHP_VERSION_ID >= 80100 ? 'pmmpthread' : 'pthreads';
+check(!extension_loaded($threadExt), "$threadExt is absent");
 
 if (PHP_VERSION_ID >= 70000) {
     foreach (array('ds', 'igbinary', 'yaml', 'leveldb') as $ext) {

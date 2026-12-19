@@ -1,4 +1,4 @@
-name: Build PHP 5.6/7.0/7.1/7.2/7.3/8.0 ZTS musl (static)
+name: Build PHP 5.6/7.0/7.1/7.2/7.3/8.0/8.1/8.2/8.3 ZTS musl (static)
 
 on:
   workflow_dispatch:
@@ -37,14 +37,16 @@ jobs:
         # qemu-arm via binfmt_misc; 00-install-tools.sh registers the handler
         # and 01-setup-zig.sh refuses to continue if execution does not work.
         #
-        # Each architecture is built twice: "cli" ships the PocketMine/Zenith
-        # CLI with pthreads, "phpdbg" ships the debugger SAPI without pthreads
-        # (pthreads marks phpdbg as "needs work" and rejects cgi/fpm outright).
+        # Each architecture is built twice: "cli" ships the CLI with the thread
+        # extension (pthreads for PHP <= 8.0, pmmpthread for PHP 8.1+),
+        # "phpdbg" ships the debugger SAPI without it (the thread extensions
+        # mark phpdbg as "needs work" and reject cgi/fpm outright).
         # Every job publishes a stripped and an unstripped archive.
         #
         # This workflow builds all supported versions. Per-version workflows
         # live in build-5.6.yml, build-7.0.yml, build-7.1.yml, build-7.2.yml,
-        # build-7.3.yml and build-8.0.yml.
+        # build-7.3.yml, build-8.0.yml, build-8.1.yml, build-8.2.yml and
+        # build-8.3.yml.
         #
         # PHP 5.6.40 uses krakjoe/pthreads 2.0.10, yaml 1.3.2, igbinary 2.0.8
         # and leveldb 0.1.5; ds and openssl are omitted (no PHP 5.6-compatible
@@ -52,6 +54,8 @@ jobs:
         # OpenSSL 1.1). PHP 7.0.33 / 7.1.33 use krakjoe/pthreads 3.1.6;
         # 7.0 also uses yaml 2.0.4 and both use ds 1.3.0. PHP 7.2.34 / 7.3.33
         # use krakjoe/pthreads 3.2.1dev. PHP 8.0.30 uses pmmp/pthreads 4.2.1.
+        # PHP 8.1.34 / 8.2.37 / 8.3.38 use pmmpthread 6.3.0, ds 1.6.0 and
+        # yaml 2.3.0 (pmmpthread requires PHP 8.1+).
         include:
           - name: linux-aarch64-musl / 7.3.33 / cli
             runner: ubuntu-24.04-arm
@@ -292,6 +296,132 @@ jobs:
             variant: phpdbg
             php_version: 5.6.40
             artifact: php-5.6.40-zts-linux-armv7-musl-static
+
+          - name: linux-aarch64-musl / 8.1.34 / cli
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: cli
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-aarch64-musl-static
+
+          - name: linux-aarch64-musl / 8.1.34 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: phpdbg
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-aarch64-musl-static
+
+          - name: linux-x86_64-musl / 8.1.34 / cli
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: cli
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-x86_64-musl-static
+
+          - name: linux-x86_64-musl / 8.1.34 / phpdbg
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: phpdbg
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / 8.1.34 / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / 8.1.34 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            php_version: 8.1.34
+            artifact: php-8.1.34-zts-linux-armv7-musl-static
+
+          - name: linux-aarch64-musl / 8.2.37 / cli
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: cli
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-aarch64-musl-static
+
+          - name: linux-aarch64-musl / 8.2.37 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: phpdbg
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-aarch64-musl-static
+
+          - name: linux-x86_64-musl / 8.2.37 / cli
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: cli
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-x86_64-musl-static
+
+          - name: linux-x86_64-musl / 8.2.37 / phpdbg
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: phpdbg
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / 8.2.37 / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / 8.2.37 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            php_version: 8.2.37
+            artifact: php-8.2.37-zts-linux-armv7-musl-static
+
+          - name: linux-aarch64-musl / 8.3.38 / cli
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: cli
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-aarch64-musl-static
+
+          - name: linux-aarch64-musl / 8.3.38 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: phpdbg
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-aarch64-musl-static
+
+          - name: linux-x86_64-musl / 8.3.38 / cli
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: cli
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-x86_64-musl-static
+
+          - name: linux-x86_64-musl / 8.3.38 / phpdbg
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: phpdbg
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / 8.3.38 / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / 8.3.38 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            php_version: 8.3.38
+            artifact: php-8.3.38-zts-linux-armv7-musl-static
 
     env:
       TARGET: ${{ matrix.target }}

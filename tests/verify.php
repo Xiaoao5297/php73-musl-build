@@ -25,27 +25,32 @@ check('ZTS is enabled', (bool) $zts, $zts ? 'ZTS' : 'NTS');
 check('php_os is Linux', stripos(PHP_OS, 'Linux') === 0, PHP_OS);
 
 /*
- * The "all SAPIs" build leaves pthreads out (it rejects cgi/fpm), so it is
- * invoked with --no-pthreads and this script then asserts its absence.
+ * The "all SAPIs" build leaves the thread extension out (it rejects cgi/fpm),
+ * so it is invoked with --no-pthreads and this script then asserts its absence.
  */
 $expectPthreads = !in_array('--no-pthreads', isset($argv) ? $argv : array(), true);
 $hasDs = PHP_VERSION_ID >= 70000;
+$threadExt = PHP_VERSION_ID >= 80100 ? 'pmmpthread' : 'pthreads';
 
 $extensions = array('igbinary', 'yaml', 'leveldb');
 if ($hasDs) {
     $extensions[] = 'ds';
 }
 if ($expectPthreads) {
-    $extensions[] = 'pthreads';
+    $extensions[] = $threadExt;
 }
 foreach ($extensions as $ext) {
     check("extension $ext is loaded", extension_loaded($ext));
 }
 
 if ($expectPthreads) {
-    check('pthreads Thread class exists', class_exists('Thread'));
+    check("$threadExt Thread class exists", class_exists('Thread'));
+    if (PHP_VERSION_ID >= 80100) {
+        check('pmmpthread ThreadSafe class exists', class_exists('ThreadSafe'));
+        check('pmmpthread ThreadSafeArray class exists', class_exists('ThreadSafeArray'));
+    }
 } else {
-    check('pthreads is absent (cli-only extension)', !extension_loaded('pthreads'));
+    check("$threadExt is absent (cli-only extension)", !extension_loaded($threadExt));
 }
 if ($hasDs) {
     check('ds Ds\\Vector exists', class_exists('Ds\\Vector'));

@@ -27,19 +27,22 @@ CONFIGURE_ARGS=(
     --disable-shared --enable-static
 )
 
-if [ "$PHP_SERIES" = "8.0" ]; then
-    # PHP 8.0 renamed/changed several configure switches:
+if [ "$PHP_SERIES" = "8.0" ] || [ "$PHP_SERIES" = "8.1" ] || [ "$PHP_SERIES" = "8.2" ] || [ "$PHP_SERIES" = "8.3" ]; then
+    # PHP 8.x renamed/changed several configure switches:
     #   --enable-maintainer-zts -> --enable-zts
     #   --with-gd / --with-*-dir -> --enable-gd / --with-webp --with-jpeg --with-freetype
     #   --enable-zip --with-libzip -> --with-zip (pkg-config)
     #   --with-libxml-dir -> --with-libxml (pkg-config)
     #   --with-pcre-regex / --enable-json / --enable-hash were removed
+    # PHP 8.1+ uses pmmpthread 6.x (--enable-pmmpthread) instead of pthreads.
     # mbstring's mbregex now needs external oniguruma, which this build does
     # not ship, so disable it as the reference PocketMine build does.
     if [ "$VARIANT" = phpdbg ]; then
         CONFIGURE_ARGS+=(--enable-zts --enable-phpdbg)
-    else
+    elif [ "$PHP_SERIES" = "8.0" ]; then
         CONFIGURE_ARGS+=(--enable-zts --enable-cli --enable-pthreads)
+    else
+        CONFIGURE_ARGS+=(--enable-zts --enable-cli --enable-pmmpthread)
     fi
     CONFIGURE_ARGS+=(
         --disable-cgi --disable-opcache --disable-opcache-jit
