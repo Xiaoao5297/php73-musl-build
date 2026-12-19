@@ -270,10 +270,26 @@ build_leveldb() {
         -DHAVE_CLANG_THREAD_SAFETY=OFF
 }
 
+build_sqlite() {
+    local d
+    d="$(unpack sqlite sqlite-autoconf-3400100.tar.gz)"
+    log "sqlite"
+    (
+        set -x
+        cd "$d"
+        ./configure --prefix="$MUSL_PREFIX" \
+            --disable-shared --enable-static \
+            --disable-readline
+        make -j"$JOBS"
+        make install
+    ) >"$LOG_DIR/sqlite.log" 2>&1 || fail_log sqlite
+}
+
 build_zlib
 build_openssl
 build_curl
 build_libxml2
+build_sqlite
 build_libzip
 build_gmp
 build_libpng
