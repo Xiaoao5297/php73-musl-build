@@ -270,10 +270,30 @@ build_leveldb() {
         -DHAVE_CLANG_THREAD_SAFETY=OFF
 }
 
+build_sqlite() {
+    local d
+    d="$(unpack sqlite sqlite-autoconf-3400100.tar.gz)"
+    log "sqlite"
+    (
+        set -x
+        cd "$d"
+        ./configure --prefix="$MUSL_PREFIX" \
+            --disable-shared --enable-static \
+            --disable-readline
+        # Zig's C driver splits -D arguments that contain spaces, while
+        # autoconf emits -DPACKAGE_STRING=\"sqlite\ 3.40.1\" in DEFS. Drop the
+        # space so the macro survives as one argument.
+        sed -i 's/-DPACKAGE_STRING=\\"sqlite\\ 3\.40\.1\\"/-DPACKAGE_STRING=\\"sqlite-3.40.1\\"/' "$d/Makefile"
+        make -j"$JOBS" libsqlite3.la
+        make install-libLTLIBRARIES install-includeHEADERS install-pkgconfigDATA
+    ) >"$LOG_DIR/sqlite.log" 2>&1 || fail_log sqlite
+}
+
 build_zlib
 build_openssl
 build_curl
 build_libxml2
+build_sqlite
 build_libzip
 build_gmp
 build_libpng

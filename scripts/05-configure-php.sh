@@ -21,14 +21,79 @@ if grep -qE '(-L/usr/lib|/usr/lib/[a-z0-9_]+-linux-gnu)' "$LOG_DIR/pkg-config-cu
     die "pkg-config resolved host paths for libcurl"
 fi
 
-if [ "$VARIANT" = phpdbg ]; then
-    SAPI_FLAGS="--enable-maintainer-zts --enable-phpdbg"
-    # pthreads lists phpdbg as "not really supported, needs work"; leave it
-    # out so the debugger never hits its MINIT bailout.
-    THREADS_FLAG=""
+PHP_SERIES="${PHP_VERSION%.*}"
+CONFIGURE_ARGS=(
+    --prefix="$MUSL_PREFIX"
+    --disable-shared --enable-static
+)
+
+if [ "$PHP_SERIES" = "8.0" ]; then
+    # PHP 8.0 renamed/changed several configure switches:
+    #   --enable-maintainer-zts -> --enable-zts
+    #   --with-gd / --with-*-dir -> --enable-gd / --with-webp --with-jpeg --with-freetype
+    #   --enable-zip --with-libzip -> --with-zip (pkg-config)
+    #   --with-libxml-dir -> --with-libxml (pkg-config)
+    #   --with-pcre-regex / --enable-json / --enable-hash were removed
+    # mbstring's mbregex now needs external oniguruma, which this build does
+    # not ship, so disable it as the reference PocketMine build does.
+    if [ "$VARIANT" = phpdbg ]; then
+        CONFIGURE_ARGS+=(--enable-zts --enable-phpdbg)
+    else
+        CONFIGURE_ARGS+=(--enable-zts --enable-cli --enable-pthreads)
+    fi
+    CONFIGURE_ARGS+=(
+        --disable-cgi --disable-opcache --disable-opcache-jit
+        --enable-bcmath --enable-calendar --enable-ctype
+        --with-curl="$MUSL_PREFIX"
+        --enable-dom --enable-fileinfo --enable-filter --enable-ftp
+        --enable-gd --with-webp --with-jpeg --with-freetype
+        --with-gmp="$MUSL_PREFIX"
+        --with-iconv --enable-mbstring --disable-mbregex
+        --with-mysqli=mysqlnd --enable-mysqlnd
+        --with-openssl="$MUSL_PREFIX"
+        --enable-pcntl
+        --enable-pdo --with-pdo-mysql=mysqlnd
+        --enable-phar --enable-posix --enable-session --enable-shmop
+        --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm
+        --enable-tokenizer --enable-xml --enable-xmlreader --enable-xmlwriter
+        --with-zip --with-zlib="$MUSL_PREFIX"
+        --enable-ds --enable-igbinary
+        --with-yaml="$MUSL_PREFIX"
+        --with-leveldb="$MUSL_PREFIX"
+        --with-libxml
+    )
 else
-    SAPI_FLAGS="--enable-maintainer-zts --enable-cli"
-    THREADS_FLAG="--enable-pthreads"
+    if [ "$VARIANT" = phpdbg ]; then
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-phpdbg)
+        # pthreads lists phpdbg as "not really supported, needs work"; leave it
+        # out so the debugger never hits its MINIT bailout.
+    else
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-cli --enable-pthreads)
+    fi
+    CONFIGURE_ARGS+=(
+        --enable-bcmath --enable-calendar --enable-ctype
+        --with-curl="$MUSL_PREFIX"
+        --enable-dom --enable-fileinfo --enable-filter --enable-ftp
+        --with-gd
+        --with-webp-dir="$MUSL_PREFIX"
+        --with-jpeg-dir="$MUSL_PREFIX"
+        --with-png-dir="$MUSL_PREFIX"
+        --with-freetype-dir="$MUSL_PREFIX"
+        --with-gmp="$MUSL_PREFIX"
+        --enable-hash --with-iconv --enable-json --enable-mbstring
+        --with-mysqli=mysqlnd --enable-mysqlnd
+        --with-openssl="$MUSL_PREFIX"
+        --enable-pcntl --with-pcre-regex
+        --enable-pdo --with-pdo-mysql=mysqlnd
+        --enable-phar --enable-posix --enable-session --enable-shmop
+        --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm
+        --enable-tokenizer --enable-xml --enable-xmlreader --enable-xmlwriter
+        --enable-zip --with-libzip="$MUSL_PREFIX" --with-zlib="$MUSL_PREFIX"
+        --enable-ds --enable-igbinary
+        --with-yaml="$MUSL_PREFIX"
+        --with-leveldb="$MUSL_PREFIX"
+        --with-libxml-dir="$MUSL_PREFIX"
+    )
 fi
 
 # Keep DWARF in every binary: the release archive strips it, the debug archive
@@ -39,33 +104,7 @@ log "configure ($VARIANT variant)"
 (
     set -x
     cd "$SOURCE_DIR"
-    ./configure \
-        --prefix="$MUSL_PREFIX" \
-        --disable-shared --enable-static \
-        $SAPI_FLAGS \
-        --enable-bcmath --enable-calendar --enable-ctype \
-        --with-curl="$MUSL_PREFIX" \
-        --enable-dom --enable-fileinfo --enable-filter --enable-ftp \
-        --with-gd \
-        --with-webp-dir="$MUSL_PREFIX" \
-        --with-jpeg-dir="$MUSL_PREFIX" \
-        --with-png-dir="$MUSL_PREFIX" \
-        --with-freetype-dir="$MUSL_PREFIX" \
-        --with-gmp="$MUSL_PREFIX" \
-        --enable-hash --with-iconv --enable-json --enable-mbstring \
-        --with-mysqli=mysqlnd --enable-mysqlnd \
-        --with-openssl="$MUSL_PREFIX" \
-        --enable-pcntl --with-pcre-regex \
-        --enable-pdo --with-pdo-mysql=mysqlnd \
-        --enable-phar --enable-posix --enable-session --enable-shmop \
-        --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm \
-        --enable-tokenizer --enable-xml --enable-xmlreader --enable-xmlwriter \
-        --enable-zip --with-libzip="$MUSL_PREFIX" --with-zlib="$MUSL_PREFIX" \
-        --enable-ds --enable-igbinary \
-        --with-yaml="$MUSL_PREFIX" \
-        --with-leveldb="$MUSL_PREFIX" \
-        $THREADS_FLAG \
-        --with-libxml-dir="$MUSL_PREFIX"
+    ./configure "${CONFIGURE_ARGS[@]}"
 ) >"$LOG_DIR/configure.log" 2>&1 || fail_log configure
 
 MAKEFILE="$SOURCE_DIR/Makefile"
