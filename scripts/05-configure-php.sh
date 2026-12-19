@@ -131,6 +131,14 @@ else
     )
 fi
 
+# Clang 16+ promotes incompatible function pointer types to a hard error.
+# Legacy PHP (5.6/7.0/7.1) has several such callbacks; keep them warnings.
+case "$PHP_SERIES" in
+    5.6|7.0|7.1)
+        export CFLAGS="$CFLAGS -Wno-incompatible-function-pointer-types"
+        ;;
+esac
+
 # Keep DWARF in every binary: the release archive strips it, the debug archive
 # ships it untouched. DWARF 4 keeps older gdb/objdump builds happy.
 export CFLAGS="$CFLAGS -g -gdwarf-4"

@@ -1,0 +1,15 @@
+--- a/ext/dom/dom_iterators.c	2026-12-19 14:14:12.963948068 +0800
++++ b/ext/dom/dom_iterators.c	2026-12-19 14:14:12.963948068 +0800
+@@ -42,7 +42,11 @@
+ 	xmlNotation *notation;
+ };
+ 
+-static void itemHashScanner (void *payload, void *data, xmlChar *name) /* {{{ */
++#if LIBXML_VERSION >= 20908
++static void itemHashScanner (void *payload, void *data, const xmlChar *name) /* {{{ */
++#else
++static void itemHashScanner (void *payload, void *data, xmlChar *name)
++#endif
+ {
+ 	nodeIterator *priv = (nodeIterator *)data;
+ 

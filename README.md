@@ -9,7 +9,7 @@ PocketMine/Genisys/Zenith 这类需要 pthreads 的旧核心。
 - `5.6.40`：PHP 5.6 最后一个版本，使用 krakjoe/pthreads `2.0.10`、yaml `1.3.2`、igbinary `2.0.8`、leveldb `0.1.5`；不含 `ds` 和 `openssl`
 - `7.3.33`：原有基线，使用 krakjoe/pthreads `3.2.1dev`
 - `7.2.34`：PHP 7.2 最后一个版本，使用 krakjoe/pthreads `3.2.1dev`
-- `7.1.33`：PHP 7.1 最后一个版本，使用 krakjoe/pthreads `3.1.6`、yaml `2.2.4`、ds `1.3.0`
+- `7.1.33`：PHP 7.1 最后一个版本，使用 krakjoe/pthreads `3.1.7dev`、yaml `2.2.4`、ds `1.3.0`
 - `7.0.33`：PHP 7.0 最后一个版本，使用 krakjoe/pthreads `3.1.6`、yaml `2.0.4`、ds `1.3.0`
 - `8.0.30`：PHP 8.0 最后一个版本，使用 PocketMine 的 pmmp/pthreads `4.2.1`
 
@@ -19,13 +19,14 @@ PocketMine/Genisys/Zenith 这类需要 pthreads 的旧核心。
 |---|---|---|---|---|---|
 | 5.6.40 | 2.0.10 | — | 2.0.8 | 1.3.2 | 0.1.5 |
 | 7.0.33 | 3.1.6 | 1.3.0 | 3.2.16 | 2.0.4 | 0.3.0 |
-| 7.1.33 | 3.1.6 | 1.3.0 | 3.2.16 | 2.2.4 | 0.3.0 |
+| 7.1.33 | 3.1.7dev | 1.3.0 | 3.2.16 | 2.2.4 | 0.3.0 |
 | 7.2.34 | 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
 | 7.3.33 | 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
 | 8.0.30 | 4.2.1 (pmmp) | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
 
-`pthreads 3.2.1dev` 明确要求 PHP >= 7.2，因此 PHP 7.0/7.1 使用 `3.1.6`，
-PHP 5.6 使用 `2.0.10`；`yaml 2.2.4` 要求 PHP >= 7.1，因此 7.0 使用
+`pthreads 3.2.1dev` 明确要求 PHP >= 7.2，因此 PHP 7.0 使用 `3.1.6`，
+PHP 7.1 使用加入 7.2 限制之前的最后一个 `3.1.7dev` 快照，PHP 5.6 使用
+`2.0.10`；`yaml 2.2.4` 要求 PHP >= 7.1，因此 7.0 使用
 `2.0.4`、5.6 使用 `1.3.2`；`ds 1.4.0` 官方最低要求 PHP 7.3，因此 7.0/7.1
 使用 `1.3.0`，而 PHP 5.6 没有兼容的 `ds` 版本，直接省略；`igbinary 3.2.16`
 和 `leveldb 0.3.0` 要求 PHP >= 7.0，因此 5.6 使用 `2.0.8` 和 `0.1.5`。
@@ -124,8 +125,8 @@ patches/php/7.2/                  PHP 7.2 源码补丁
 patches/php/7.3/                  PHP 7.3 源码补丁
 patches/php/8.0/                  PHP 8.0 源码补丁
 extensions/                       扩展源码（pthreads 3.2.1dev、pthreads-2.0.10、
-                                  pthreads-3.1.6、pthreads-4.2.1、yaml-1.3.2、
-                                  yaml-2.0.4、ds-1.3.0、igbinary-2.0.8、
+                                  pthreads-3.1.6、pthreads-3.1.7dev、pthreads-4.2.1、
+                                  yaml-1.3.2、yaml-2.0.4、ds-1.3.0、igbinary-2.0.8、
                                   leveldb-0.1.5 等）
 tests/verify.php                  运行时检查
 ```

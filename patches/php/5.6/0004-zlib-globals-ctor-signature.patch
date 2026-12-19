@@ -1,0 +1,13 @@
+--- a/ext/zlib/zlib.c	2026-12-19 14:14:12.967948068 +0800
++++ b/ext/zlib/zlib.c	2026-12-19 14:14:12.967948068 +0800
+@@ -1013,8 +1013,9 @@
+ /* }}} */
+ 
+ /* {{{ ZEND_MODULE_GLOBALS_CTOR */
+-static ZEND_MODULE_GLOBALS_CTOR_D(zlib)
++static void zm_globals_ctor_zlib(void *global TSRMLS_DC)
+ {
++	zend_zlib_globals *zlib_globals = (zend_zlib_globals *) global;
+ 	zlib_globals->ob_gzhandler = NULL;
+     zlib_globals->handler_registered = 0;
+ }

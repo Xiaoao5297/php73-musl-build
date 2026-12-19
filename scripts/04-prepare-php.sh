@@ -20,9 +20,10 @@ for p in "$PATCH_DIR"/*.patch; do
 done
 
 # Extension releases differ by PHP series:
-# - pthreads 3.2.1dev rejects PHP < 7.2, so 7.0/7.1 use krakjoe/pthreads 3.1.6
-#   and 5.6 uses krakjoe/pthreads 2.0.10; PHP 8.0 requires the PocketMine
-#   fork pmmp/pthreads 4.2.1.
+# - pthreads 3.2.1dev rejects PHP < 7.2, so 7.0 uses krakjoe/pthreads 3.1.6,
+#   7.1 uses the last 3.1.7dev snapshot before the 7.2+ guard, and 5.6 uses
+#   krakjoe/pthreads 2.0.10; PHP 8.0 requires the PocketMine fork
+#   pmmp/pthreads 4.2.1.
 # - yaml 2.2.4 requires PHP >= 7.1, so 7.0 uses yaml 2.0.4 and 5.6 uses
 #   yaml 1.3.2.
 # - ds 1.4.0 officially requires PHP >= 7.3, so 7.0/7.1 use ds 1.3.0 and
@@ -45,7 +46,7 @@ case "$PHP_SERIES" in
         LEVELDB_SRC="$ROOT_DIR/extensions/leveldb"
         ;;
     7.1)
-        PTHREADS_SRC="$ROOT_DIR/extensions/pthreads-3.1.6"
+        PTHREADS_SRC="$ROOT_DIR/extensions/pthreads-3.1.7dev"
         DS_SRC="$ROOT_DIR/extensions/ds-1.3.0"
         YAML_SRC="$ROOT_DIR/extensions/yaml"
         IGBINARY_SRC="$ROOT_DIR/extensions/igbinary"
