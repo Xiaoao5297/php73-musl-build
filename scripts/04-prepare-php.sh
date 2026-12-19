@@ -33,7 +33,7 @@ fi
 # - ds 1.4.0 officially requires PHP >= 7.3, so 7.0/7.1 use ds 1.3.0 and
 #   PHP 5.6 has no compatible ds release (ds is omitted there); PHP 8.1+ uses
 #   ds 1.6.0 (keeps Ds\Vector; ds 2.x redesigns the API).
-# - igbinary 3.2.16 and leveldb 0.3.0 require PHP >= 7.0, so 5.6 uses
+# - igbinary 3.2.16 and pmmp/php-leveldb require PHP >= 7.0, so 5.6 uses
 #   igbinary 2.0.8 and leveldb 0.1.5.
 THREAD_NAME=pthreads
 case "$PHP_SERIES" in

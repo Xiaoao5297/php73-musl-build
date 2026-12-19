@@ -35,6 +35,8 @@ if (PHP_VERSION_ID >= 70000) {
 }
 check(function_exists('yaml_emit'), 'yaml_emit exists');
 check(class_exists('LevelDB'), 'LevelDB exists');
+check(defined('LEVELDB_ZLIB_COMPRESSION') && LEVELDB_ZLIB_COMPRESSION === 2, 'leveldb ZLIB compression constant');
+check(defined('LEVELDB_ZLIB_RAW_COMPRESSION') && LEVELDB_ZLIB_RAW_COMPRESSION === 4, 'leveldb ZLIB_RAW compression constant');
 
 echo $fail === 0 ? "phpdbg checks passed\n" : "$fail check(s) failed\n";
 exit($fail === 0 ? 0 : 1);

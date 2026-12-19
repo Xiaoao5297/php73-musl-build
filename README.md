@@ -6,7 +6,7 @@ PocketMine/Genisys/Zenith 这类需要线程扩展的核心。
 
 支持九个 PHP 版本：
 
-- `5.6.40`：PHP 5.6 最后一个版本，使用 krakjoe/pthreads `2.0.10`、yaml `1.3.2`、igbinary `2.0.8`、leveldb `0.1.5`；不含 `ds` 和 `openssl`
+- `5.6.40`：PHP 5.6 最后一个版本，使用 krakjoe/pthreads `2.0.10`、yaml `1.3.2`、igbinary `2.0.8`、leveldb `0.1.5`（已补上 ZLIB 压缩常量）；不含 `ds` 和 `openssl`
 - `7.3.33`：原有基线，使用 krakjoe/pthreads `3.2.1dev`
 - `7.2.34`：PHP 7.2 最后一个版本，使用 krakjoe/pthreads `3.2.1dev`
 - `7.1.33`：PHP 7.1 最后一个版本，使用 krakjoe/pthreads `3.1.7dev`、yaml `2.2.4`、ds `1.3.0`
@@ -21,14 +21,14 @@ PocketMine/Genisys/Zenith 这类需要线程扩展的核心。
 | PHP 版本 | pthreads / pmmpthread | ds | igbinary | yaml | leveldb |
 |---|---|---|---|---|---|
 | 5.6.40 | pthreads 2.0.10 | — | 2.0.8 | 1.3.2 | 0.1.5 |
-| 7.0.33 | pthreads 3.1.6 | 1.3.0 | 3.2.16 | 2.0.4 | 0.3.0 |
-| 7.1.33 | pthreads 3.1.7dev | 1.3.0 | 3.2.16 | 2.2.4 | 0.3.0 |
-| 7.2.34 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
-| 7.3.33 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
-| 8.0.30 | pthreads 4.2.1 (pmmp) | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 |
-| 8.1.34 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 |
-| 8.2.37 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 |
-| 8.3.38 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 |
+| 7.0.33 | pthreads 3.1.6 | 1.3.0 | 3.2.16 | 2.0.4 | 0.3.0 (pmmp) |
+| 7.1.33 | pthreads 3.1.7dev | 1.3.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
+| 7.2.34 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
+| 7.3.33 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
+| 8.0.30 | pthreads 4.2.1 (pmmp) | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
+| 8.1.34 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 (pmmp) |
+| 8.2.37 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 (pmmp) |
+| 8.3.38 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 (pmmp) |
 
 `pthreads 3.2.1dev` 明确要求 PHP >= 7.2，因此 PHP 7.0 使用 `3.1.6`，
 PHP 7.1 使用加入 7.2 限制之前的最后一个 `3.1.7dev` 快照，PHP 5.6 使用
@@ -38,8 +38,13 @@ PHP 7.1 使用加入 7.2 限制之前的最后一个 `3.1.7dev` 快照，PHP 5.6
 `2.0.4`、5.6 使用 `1.3.2`，8.1+ 使用 `2.3.0`；`ds 1.4.0` 官方最低要求
 PHP 7.3，因此 7.0/7.1 使用 `1.3.0`，8.1+ 使用保留 `Ds\Vector` API 的
 `1.6.0`（不要用 2.x，2.x 重构并移除了 Vector 等旧类）；PHP 5.6 没有兼容的
-`ds` 版本，直接省略；`igbinary 3.2.16` 和 `leveldb 0.3.0` 要求 PHP >= 7.0，
-因此 5.6 使用 `2.0.8` 和 `0.1.5`。
+`ds` 版本，直接省略；`igbinary 3.2.16` 和 `pmmp/php-leveldb`（0.3.0）要求
+PHP >= 7.0，因此 5.6 使用 `2.0.8` 和 `0.1.5`。PHP 7.0-8.3 的 `leveldb` 使用
+PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.23），
+支持 Minecraft: Bedrock 地图所需的 `LEVELDB_ZLIB_COMPRESSION`、
+`LEVELDB_ZLIB_RAW_COMPRESSION` 以及 `LEVELDB_ZSTD_COMPRESSION` 常量（本构建
+启用 ZLIB 压缩，禁用 Snappy/Zstd）。PHP 5.6 的旧扩展 `0.1.5` 也补齐了这些
+压缩常量。
 另外 PHP 5.6 的 `ext/openssl` 不支持 OpenSSL 1.1，因此 5.6 版本省略
 `--with-openssl`（`curl` 仍静态链接 OpenSSL 1.1.1w）。
 
@@ -83,6 +88,7 @@ PHP 7.3，因此 7.0/7.1 使用 `1.3.0`，8.1+ 使用保留 `Ds\Vector` API 的
 - `php -v` 显示对应 PHP 版本与 `( ZTS )`
 - `igbinary`/`yaml`/`leveldb` 与线程扩展全部加载并通过运行时测试（PHP 7+ 另含 `ds`）
 - `yaml_emit`、`Thread`、`igbinary_serialize`、`LevelDB` 可用（PHP 7+ 另验证 `Ds\Vector`）
+- `LEVELDB_ZLIB_COMPRESSION` / `LEVELDB_ZLIB_RAW_COMPRESSION` 常量存在，且能使用 ZLIB 压缩创建、读写并重新打开 LevelDB 数据库
 - PHP 5.6.40 验证了 `pthreads 2.0.10`、`yaml 1.3.2`、`igbinary 2.0.8`、`leveldb 0.1.5`，并确认不含 `ds`/`openssl`
 - PHP 8.0.30 额外验证了 SQLite `3.40.1`（含 FTS5）与 pmmp/pthreads `4.2.1`
 - PHP 8.1.34 / 8.2.37 / 8.3.38 验证了 `pmmpthread 6.3.0`（含 `ThreadSafe`/`ThreadSafeArray`）、`ds 1.6.0`、`yaml 2.3.0` 与 SQLite `3.40.1`
@@ -141,7 +147,8 @@ patches/php/8.3/                  PHP 8.3 源码补丁
 extensions/                       扩展源码（pthreads 3.2.1dev、pthreads-2.0.10、
                                   pthreads-3.1.6、pthreads-3.1.7dev、pthreads-4.2.1、
                                   pmmpthread-6.3.0、yaml-1.3.2、yaml-2.0.4、yaml-2.3.0、
-                                  ds-1.3.0、ds-1.6.0、igbinary-2.0.8、leveldb-0.1.5 等）
+                                  ds-1.3.0、ds-1.6.0、igbinary-2.0.8、leveldb-0.1.5 等；
+                                  extensions/leveldb 为 pmmp/php-leveldb 88071eb）
 tests/verify.php                  运行时检查
 tests/phpdbg-check.php            phpdbg 变体检查
 ```
@@ -151,7 +158,7 @@ tests/phpdbg-check.php            phpdbg 变体检查
 `zlib 1.2.13`、`openssl 1.1.1w`、`curl 8.1.2`、`libxml2 2.9.14`、
 `sqlite 3.40.1`、`libzip 1.10.1`、`gmp 6.2.1`、`libpng 1.6.39`、
 `libjpeg-turbo 2.1.5`、`libwebp 1.3.2`、`freetype 2.13.0`、
-`libyaml 0.2.5`、`leveldb 1.23`、`snappy 1.1.10`。
+`libyaml 0.2.5`、`pmmp/leveldb 1c75644`（基于 1.23，支持 ZLIB/ZSTD）、`snappy 1.1.10`。
 
 PHP 5.6-7.3 自带 oniguruma/PCRE/libsqlite3，因此不需要外部
 `oniguruma/pcre2/sqlite3`；PHP 8.0 起移除了内置 SQLite，因此额外构建并链接
@@ -162,8 +169,10 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
 1. **freetype**：PHP 5.6-7.3 统一走 `$MUSL_PREFIX`，并生成 `freetype-config`
    垫片（freetype 2.13 已不再提供该脚本，而 PHP 5.6-7.3 的 `ext/gd` 只会调用
    它）。PHP 8.x 改用 pkg-config（`--enable-gd --with-freetype` 等）。
-2. **C++ 运行时**：`leveldb`/`snappy` 全部用 `zig c++` 编译，最终链接追加
-   `-lc++ -lc++abi`，不依赖外部 libstdc++。
+2. **C++ 运行时与 LevelDB**：`pmmp/leveldb`、`snappy` 全部用 `zig c++` 编译，
+   最终链接追加 `-lc++ -lc++abi`，不依赖外部 libstdc++。LevelDB 关闭 Snappy/Zstd、
+   启用 ZLIB，并链接同一份 musl 静态 `libz.a`；扩展使用 `pmmp/php-leveldb`
+   以暴露 Bedrock 地图需要的 ZLIB/ZSTD 压缩常量。
 3. **libzip**：1.10 起已移除 autotools，使用 CMake 构建并关闭所有加密后端，
    只保留 zlib。
 4. **jpeg-turbo**：关闭 SIMD，避免在 ARM Runner 上引入额外的汇编工具链依赖。

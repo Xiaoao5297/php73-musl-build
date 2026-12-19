@@ -489,7 +489,9 @@ static inline leveldb_options_t* php_leveldb_get_open_options(zval *options_zv, 
 
 	if (zend_hash_find(ht, "compression", sizeof("compression"), (void **)&value) == SUCCESS) {
 		convert_to_long(*value);
-		if (Z_LVAL_PP(value) != leveldb_no_compression && Z_LVAL_PP(value) != leveldb_snappy_compression) {
+		if (Z_LVAL_PP(value) != leveldb_no_compression && Z_LVAL_PP(value) != leveldb_snappy_compression
+			&& Z_LVAL_PP(value) != leveldb_zlib_compression && Z_LVAL_PP(value) != leveldb_zstd_compression
+			&& Z_LVAL_PP(value) != leveldb_zlib_raw_compression) {
 			php_error_docref(NULL TSRMLS_CC, E_WARNING, "Invalid compression type");
 		} else {
 			leveldb_options_set_compression(options, Z_LVAL_PP(value));
@@ -1610,6 +1612,9 @@ PHP_MINIT_FUNCTION(leveldb)
 	/* Register constants */
 	REGISTER_LONG_CONSTANT("LEVELDB_NO_COMPRESSION", leveldb_no_compression, CONST_CS | CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("LEVELDB_SNAPPY_COMPRESSION", leveldb_snappy_compression, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("LEVELDB_ZLIB_COMPRESSION", leveldb_zlib_compression, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("LEVELDB_ZSTD_COMPRESSION", leveldb_zstd_compression, CONST_CS | CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("LEVELDB_ZLIB_RAW_COMPRESSION", leveldb_zlib_raw_compression, CONST_CS | CONST_PERSISTENT);
 
 	return SUCCESS;
 }

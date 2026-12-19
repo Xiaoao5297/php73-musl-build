@@ -257,17 +257,22 @@ build_snappy() {
 
 build_leveldb() {
     local d
-    d="$(unpack leveldb leveldb-1.23.tar.gz)"
+    # pmmp/leveldb adds ZLIB/ZSTD compression support required by Minecraft:
+    # Bedrock worlds (LEVELDB_ZLIB_COMPRESSION / LEVELDB_ZLIB_RAW_COMPRESSION).
+    d="$(unpack leveldb leveldb-1c7564468b41610da4f498430e795ca4de0931ff.tar.gz)"
     # The only executable target, leveldbutil, is not installed and not needed.
-    # Zig's linker driver crashes on it here (static libc++ + snappy), so drop it.
+    # Zig's linker driver crashes on it here (static libc++), so drop it.
     sed -i '/add_executable(leveldbutil/,/^)/d; /target_link_libraries(leveldbutil leveldb)/d' \
         "$d/CMakeLists.txt"
     cmake_build leveldb "$d" \
         -DBUILD_SHARED_LIBS=OFF \
         -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF \
         -DLEVELDB_INSTALL=ON \
-        -DHAVE_SNAPPY=1 -DHAVE_CRC32C=0 -DHAVE_TCMALLOC=0 \
-        -DHAVE_CLANG_THREAD_SAFETY=OFF
+        -DLEVELDB_SNAPPY=OFF -DLEVELDB_ZSTD=OFF -DLEVELDB_ZLIB=ON \
+        -DLEVELDB_TCMALLOC=OFF \
+        -DHAVE_CRC32C=0 -DHAVE_CLANG_THREAD_SAFETY=OFF \
+        -DZLIB_LIBRARY="$MUSL_PREFIX/lib/libz.a" \
+        -DZLIB_INCLUDE_DIR="$MUSL_PREFIX/include"
 }
 
 build_sqlite() {

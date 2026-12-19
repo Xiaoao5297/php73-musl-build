@@ -80,13 +80,25 @@ if ($hasDs && class_exists('Ds\\Vector')) {
 }
 
 if (class_exists('LevelDB')) {
+    check('leveldb ZLIB compression constant', defined('LEVELDB_ZLIB_COMPRESSION') && LEVELDB_ZLIB_COMPRESSION === 2);
+    check('leveldb ZSTD compression constant', defined('LEVELDB_ZSTD_COMPRESSION') && LEVELDB_ZSTD_COMPRESSION === 3);
+    check('leveldb ZLIB_RAW compression constant', defined('LEVELDB_ZLIB_RAW_COMPRESSION') && LEVELDB_ZLIB_RAW_COMPRESSION === 4);
     $dir = sys_get_temp_dir() . '/php-static-leveldb-' . getmypid();
     @mkdir($dir, 0700, true);
     try {
-        $db = new LevelDB($dir);
+        $opts = array();
+        if (defined('LEVELDB_ZLIB_COMPRESSION')) {
+            $opts['compression'] = LEVELDB_ZLIB_COMPRESSION;
+        }
+        $db = new LevelDB($dir, $opts);
         $db->put('k', 'v');
         check('leveldb put/get', $db->get('k') === 'v');
         unset($db);
+        if (defined('LEVELDB_ZLIB_COMPRESSION')) {
+            $db = new LevelDB($dir);
+            check('leveldb zlib reopen read', $db->get('k') === 'v');
+            unset($db);
+        }
     } catch (Exception $e) {
         check('leveldb put/get', false, $e->getMessage());
     }
