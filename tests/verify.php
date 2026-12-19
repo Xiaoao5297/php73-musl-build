@@ -6,7 +6,7 @@
 
 $failures = 0;
 
-function check(string $label, bool $ok, string $detail = ''): void
+function check(string $label, bool $ok, string $detail = '')
 {
     global $failures;
     if ($ok) {
