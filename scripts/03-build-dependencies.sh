@@ -280,8 +280,12 @@ build_sqlite() {
         ./configure --prefix="$MUSL_PREFIX" \
             --disable-shared --enable-static \
             --disable-readline
-        make -j"$JOBS"
-        make install
+        # Zig's C driver splits -D arguments that contain spaces, while
+        # autoconf emits -DPACKAGE_STRING=\"sqlite\ 3.40.1\" in DEFS. Drop the
+        # space so the macro survives as one argument.
+        sed -i 's/-DPACKAGE_STRING=\\"sqlite\\ 3\.40\.1\\"/-DPACKAGE_STRING=\\"sqlite-3.40.1\\"/' "$d/Makefile"
+        make -j"$JOBS" libsqlite3.la
+        make install-libLTLIBRARIES install-includeHEADERS install-pkgconfigDATA
     ) >"$LOG_DIR/sqlite.log" 2>&1 || fail_log sqlite
 }
 
