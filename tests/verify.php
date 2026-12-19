@@ -6,7 +6,7 @@
 
 $failures = 0;
 
-function check(string $label, bool $ok, string $detail = '')
+function check($label, $ok, $detail = '')
 {
     global $failures;
     if ($ok) {
@@ -28,9 +28,13 @@ check('php_os is Linux', stripos(PHP_OS, 'Linux') === 0, PHP_OS);
  * The "all SAPIs" build leaves pthreads out (it rejects cgi/fpm), so it is
  * invoked with --no-pthreads and this script then asserts its absence.
  */
-$expectPthreads = !in_array('--no-pthreads', isset($argv) ? $argv : [], true);
+$expectPthreads = !in_array('--no-pthreads', isset($argv) ? $argv : array(), true);
+$hasDs = PHP_VERSION_ID >= 70000;
 
-$extensions = ['ds', 'igbinary', 'yaml', 'leveldb'];
+$extensions = array('igbinary', 'yaml', 'leveldb');
+if ($hasDs) {
+    $extensions[] = 'ds';
+}
 if ($expectPthreads) {
     $extensions[] = 'pthreads';
 }
@@ -43,23 +47,27 @@ if ($expectPthreads) {
 } else {
     check('pthreads is absent (cli-only extension)', !extension_loaded('pthreads'));
 }
-check('ds Ds\\Vector exists', class_exists('Ds\\Vector'));
+if ($hasDs) {
+    check('ds Ds\\Vector exists', class_exists('Ds\\Vector'));
+} else {
+    check('ds is absent (requires PHP 7+)', !extension_loaded('ds'));
+}
 check('leveldb LevelDB class exists', class_exists('LevelDB'));
 
 if (function_exists('yaml_emit') && function_exists('yaml_parse')) {
-    $value = ['static' => true, 'list' => [1, 2, 3]];
+    $value = array('static' => true, 'list' => array(1, 2, 3));
     $round = yaml_parse(yaml_emit($value));
     check('yaml round trip', $round === $value, var_export($round, true));
 }
 
 if (function_exists('igbinary_serialize')) {
-    $value = ['ok' => 1, 'bin' => "\x00\xff"];
+    $value = array('ok' => 1, 'bin' => "\x00\xff");
     $round = igbinary_unserialize(igbinary_serialize($value));
     check('igbinary round trip', $round === $value);
 }
 
-if (class_exists('Ds\\Vector')) {
-    $v = new Ds\Vector([1, 2, 3]);
+if ($hasDs && class_exists('Ds\\Vector')) {
+    $v = new Ds\Vector(array(1, 2, 3));
     $v->push(4);
     check('ds vector works', $v->count() === 4 && $v->last() === 4);
 }
@@ -72,7 +80,7 @@ if (class_exists('LevelDB')) {
         $db->put('k', 'v');
         check('leveldb put/get', $db->get('k') === 'v');
         unset($db);
-    } catch (Throwable $e) {
+    } catch (Exception $e) {
         check('leveldb put/get', false, $e->getMessage());
     }
     foreach (glob($dir . '/*') as $f) {

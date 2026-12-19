@@ -10,6 +10,7 @@ source "$(dirname "$0")/lib.sh"
 ARTIFACT_NAME="${ARTIFACT_NAME:-php-$PHP_VERSION-zts-linux-$MUSL_ARCH-musl-static}"
 PACKAGE_BASE="$ARTIFACT_NAME-$VARIANT"
 STAGE_ROOT="$BUILD_ROOT/stage"
+PHP_SERIES="${PHP_VERSION%.*}"
 rm -rf "$STAGE_ROOT"
 
 if [ "$VARIANT" = phpdbg ]; then
@@ -25,6 +26,12 @@ fi
 
 write_meta() {
     local dir="$1" debug="$2"
+    local extensions_line="ds igbinary yaml leveldb"
+    local extra_note=""
+    if [ "$PHP_SERIES" = "5.6" ]; then
+        extensions_line="igbinary yaml leveldb"
+        extra_note=$'\nPHP 5.6 omits ds (no PHP 5-compatible release) and openssl\n(PHP 5.6 ext/openssl cannot build against OpenSSL 1.1).'
+    fi
     cp "$SOURCE_DIR/LICENSE" "$dir/LICENSE"
     cat > "$dir/BUILD-INFO.txt" <<EOF
 PHP $PHP_VERSION, ZTS, statically linked against musl.
@@ -33,10 +40,10 @@ Variant: $VARIANT
 Debug symbols: $([ "$debug" = 1 ] && echo "present (unstripped, DWARF 4, -O2)" || echo "stripped")
 Built with Zig $ZIG_VERSION (zig cc, libc++).
 
-Bundled extensions: ds igbinary yaml leveldb
+Bundled extensions: $extensions_line
 $([ "$VARIANT" = cli ] && echo "plus pthreads (Thread, Worker, Pool)")
 $([ "$VARIANT" = phpdbg ] && echo "pthreads is intentionally absent: phpdbg is built as a debugger without it")
-
+$extra_note
 This is a Linux/musl binary, not an Android/Bionic build. It runs on
 $MUSL_ARCH Linux and on Termux/Android (tested for aarch64).
 EOF

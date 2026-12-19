@@ -1,0 +1,22 @@
+--- a/main/streams/cast.c
++++ b/main/streams/cast.c
+@@ -122,11 +122,17 @@
+ 	return 0;
+ }
+ # else
+-static int stream_cookie_seeker(void *cookie, off_t position, int whence)
++static int stream_cookie_seeker(void *cookie, off_t *position, int whence)
+ {
++	int ret;
+ 	TSRMLS_FETCH();
+ 
+-	return php_stream_seek((php_stream *)cookie, position, whence);
++	ret = php_stream_seek((php_stream *)cookie, (off_t)*position, whence);
++	if (ret == -1) {
++		return -1;
++	}
++	*position = ret;
++	return 0;
+ }
+ # endif
+ 

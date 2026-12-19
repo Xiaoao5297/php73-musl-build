@@ -20,10 +20,17 @@ check(defined('PHP_ZTS') && PHP_ZTS === 1, 'ZTS is enabled');
 check(PHP_SAPI === 'phpdbg', 'running under phpdbg (got ' . PHP_SAPI . ')');
 check(!extension_loaded('pthreads'), 'pthreads is absent');
 
-foreach (array('ds', 'igbinary', 'yaml', 'leveldb') as $ext) {
-    check(extension_loaded($ext), "extension $ext is loaded");
+if (PHP_VERSION_ID >= 70000) {
+    foreach (array('ds', 'igbinary', 'yaml', 'leveldb') as $ext) {
+        check(extension_loaded($ext), "extension $ext is loaded");
+    }
+    check(class_exists('Ds\\Vector'), 'Ds\\Vector exists');
+} else {
+    foreach (array('igbinary', 'yaml', 'leveldb') as $ext) {
+        check(extension_loaded($ext), "extension $ext is loaded");
+    }
+    check(!extension_loaded('ds'), 'ds is absent (requires PHP 7+)');
 }
-check(class_exists('Ds\\Vector'), 'Ds\\Vector exists');
 check(function_exists('yaml_emit'), 'yaml_emit exists');
 check(class_exists('LevelDB'), 'LevelDB exists');
 

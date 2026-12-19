@@ -62,6 +62,41 @@ if [ "$PHP_SERIES" = "8.0" ]; then
         --with-leveldb="$MUSL_PREFIX"
         --with-libxml
     )
+elif [ "$PHP_SERIES" = "5.6" ]; then
+    # PHP 5.6 differences from the PHP 7.x recipe:
+    # - ext/openssl does not support OpenSSL 1.1 (EVP_MD_CTX is opaque), so
+    #   omit --with-openssl; libcurl still links OpenSSL statically.
+    # - GD has no WebP directory option in 5.6.
+    # - ds has no PHP 5-compatible release.
+    # - ext/gd and ext/zip look for zlib via --with-zlib-dir.
+    if [ "$VARIANT" = phpdbg ]; then
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-phpdbg)
+    else
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-cli --enable-pthreads)
+    fi
+    CONFIGURE_ARGS+=(
+        --enable-bcmath --enable-calendar --enable-ctype
+        --with-curl="$MUSL_PREFIX"
+        --enable-dom --enable-fileinfo --enable-filter --enable-ftp
+        --with-gd
+        --with-jpeg-dir="$MUSL_PREFIX"
+        --with-png-dir="$MUSL_PREFIX"
+        --with-freetype-dir="$MUSL_PREFIX"
+        --with-zlib-dir="$MUSL_PREFIX"
+        --with-gmp="$MUSL_PREFIX"
+        --enable-hash --with-iconv --enable-json --enable-mbstring
+        --with-mysqli=mysqlnd --enable-mysqlnd
+        --enable-pcntl --with-pcre-regex
+        --enable-pdo --with-pdo-mysql=mysqlnd
+        --enable-phar --enable-posix --enable-session --enable-shmop
+        --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm
+        --enable-tokenizer --enable-xml --enable-xmlreader --enable-xmlwriter
+        --enable-zip --with-libzip="$MUSL_PREFIX" --with-zlib="$MUSL_PREFIX"
+        --enable-igbinary
+        --with-yaml="$MUSL_PREFIX"
+        --with-leveldb="$MUSL_PREFIX"
+        --with-libxml-dir="$MUSL_PREFIX"
+    )
 else
     if [ "$VARIANT" = phpdbg ]; then
         CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-phpdbg)
