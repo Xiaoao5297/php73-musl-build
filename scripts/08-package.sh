@@ -19,7 +19,7 @@ if [ "$VARIANT" = phpdbg ]; then
 else
     SRC_BIN="$SOURCE_DIR/sapi/cli/php"
     BIN_NAME="php"
-    SMOKE=("$SRC_BIN" -n -r 'exit(PHP_VERSION === "7.3.33" && PHP_ZTS === 1 ? 0 : 1);')
+    SMOKE=("$SRC_BIN" -n -r "exit(PHP_VERSION === '$PHP_VERSION' && PHP_ZTS === 1 ? 0 : 1);")
 fi
 [ -x "$SRC_BIN" ] || die "missing $SRC_BIN"
 

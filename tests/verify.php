@@ -17,7 +17,8 @@ function check(string $label, bool $ok, string $detail = ''): void
     echo "FAIL $label" . ($detail !== '' ? " ($detail)" : '') . "\n";
 }
 
-check('php version is 7.3.33', PHP_VERSION === '7.3.33', PHP_VERSION);
+$expectedVersion = getenv('EXPECTED_PHP_VERSION') ?: '7.3.33';
+check("php version is $expectedVersion", PHP_VERSION === $expectedVersion, PHP_VERSION);
 
 $zts = defined('PHP_ZTS') && PHP_ZTS;
 check('ZTS is enabled', (bool) $zts, $zts ? 'ZTS' : 'NTS');

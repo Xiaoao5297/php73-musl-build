@@ -202,7 +202,7 @@ build_freetype() {
         make install
     ) >"$LOG_DIR/freetype.log" 2>&1 || fail_log freetype
 
-    # freetype 2.13 no longer ships freetype-config, but PHP 7.3's ext/gd
+    # freetype 2.13 no longer ships freetype-config, but PHP 7.x's ext/gd
     # only knows how to ask that script for flags.
     log "freetype-config shim"
     cat > "$MUSL_PREFIX/bin/freetype-config" <<EOF

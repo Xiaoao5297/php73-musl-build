@@ -3,6 +3,8 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
+export EXPECTED_PHP_VERSION="$PHP_VERSION"
+
 case "$MUSL_ARCH" in
     aarch64) EXPECT_MACHINE="AArch64" ;;
     x86_64)  EXPECT_MACHINE="Advanced Micro Devices X86-64" ;;

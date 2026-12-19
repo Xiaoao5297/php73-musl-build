@@ -14,7 +14,8 @@ function check($ok, $msg)
     }
 }
 
-check(PHP_VERSION === '7.3.33', 'php version is 7.3.33');
+$expectedVersion = getenv('EXPECTED_PHP_VERSION') ?: '7.3.33';
+check(PHP_VERSION === $expectedVersion, "php version is $expectedVersion");
 check(defined('PHP_ZTS') && PHP_ZTS === 1, 'ZTS is enabled');
 check(PHP_SAPI === 'phpdbg', 'running under phpdbg (got ' . PHP_SAPI . ')');
 check(!extension_loaded('pthreads'), 'pthreads is absent');

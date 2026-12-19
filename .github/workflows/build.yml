@@ -1,4 +1,4 @@
-name: Build PHP 7.3.33 ZTS musl (static)
+name: Build PHP 7.x ZTS musl (static)
 
 on:
   workflow_dispatch:
@@ -41,46 +41,70 @@ jobs:
         # CLI with pthreads, "phpdbg" ships the debugger SAPI without pthreads
         # (pthreads marks phpdbg as "needs work" and rejects cgi/fpm outright).
         # Every job publishes a stripped and an unstripped archive.
+        #
+        # PHP 7.2.34 is currently enabled for x86_64 only; the other legs stay
+        # on the 7.3.33 baseline until the 7.2 build has been validated.
         include:
-          - name: linux-aarch64-musl / cli
+          - name: linux-aarch64-musl / 7.3.33 / cli
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
             variant: cli
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-aarch64-musl-static
 
-          - name: linux-aarch64-musl / phpdbg
+          - name: linux-aarch64-musl / 7.3.33 / phpdbg
             runner: ubuntu-24.04-arm
             target: aarch64-linux-musl
             variant: phpdbg
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-aarch64-musl-static
 
-          - name: linux-x86_64-musl / cli
+          - name: linux-x86_64-musl / 7.3.33 / cli
             runner: ubuntu-24.04
             target: x86_64-linux-musl
             variant: cli
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-x86_64-musl-static
 
-          - name: linux-x86_64-musl / phpdbg
+          - name: linux-x86_64-musl / 7.3.33 / phpdbg
             runner: ubuntu-24.04
             target: x86_64-linux-musl
             variant: phpdbg
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-x86_64-musl-static
 
-          - name: linux-armv7-musl / cli
+          - name: linux-armv7-musl / 7.3.33 / cli
             runner: ubuntu-24.04-arm
             target: arm-linux-musleabihf
             variant: cli
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-armv7-musl-static
 
-          - name: linux-armv7-musl / phpdbg
+          - name: linux-armv7-musl / 7.3.33 / phpdbg
             runner: ubuntu-24.04-arm
             target: arm-linux-musleabihf
             variant: phpdbg
+            php_version: 7.3.33
             artifact: php-7.3.33-zts-linux-armv7-musl-static
+
+          - name: linux-x86_64-musl / 7.2.34 / cli
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: cli
+            php_version: 7.2.34
+            artifact: php-7.2.34-zts-linux-x86_64-musl-static
+
+          - name: linux-x86_64-musl / 7.2.34 / phpdbg
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: phpdbg
+            php_version: 7.2.34
+            artifact: php-7.2.34-zts-linux-x86_64-musl-static
 
     env:
       TARGET: ${{ matrix.target }}
       VARIANT: ${{ matrix.variant }}
+      PHP_VERSION: ${{ matrix.php_version }}
       ARTIFACT_NAME: ${{ matrix.artifact }}
       BUILD_ROOT: ${{ github.workspace }}/build
       DOWNLOAD_DIR: ${{ github.workspace }}/downloads
@@ -96,7 +120,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: downloads
-          key: php73-sources-${{ matrix.target }}-${{ hashFiles('versions.env') }}
+          key: php-sources-${{ matrix.php_version }}-${{ matrix.target }}-${{ hashFiles('versions.env') }}
 
       - name: Install host tools
         run: bash scripts/00-install-tools.sh
@@ -129,7 +153,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-${{ matrix.target }}-${{ matrix.variant }}
+          name: logs-${{ matrix.php_version }}-${{ matrix.target }}-${{ matrix.variant }}
           path: |
             build/logs/*.log
             build/**/config.log

@@ -13,7 +13,7 @@ DOWNLOAD_DIR="${DOWNLOAD_DIR:-$ROOT_DIR/downloads}"
 MUSL_PREFIX="${MUSL_PREFIX:-$BUILD_ROOT/prefix}"
 TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$BUILD_ROOT/toolchain}"
 ZIG_DIR="${ZIG_DIR:-$BUILD_ROOT/tools/zig}"
-SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src-$VARIANT}"
+SOURCE_DIR="${SOURCE_DIR:-$BUILD_ROOT/php-src-$PHP_VERSION-$VARIANT}"
 LOG_DIR="${LOG_DIR:-$BUILD_ROOT/logs}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
 # Map the Zig target to the name used in artifacts and to the naming that

@@ -9,8 +9,10 @@ rm -rf "$SOURCE_DIR"
 mkdir -p "$SOURCE_DIR"
 tar -xf "$DOWNLOAD_DIR/php-$PHP_VERSION.tar.xz" -C "$SOURCE_DIR" --strip-components=1
 
-log "apply php patches"
-for p in "$ROOT_DIR"/patches/php/*.patch; do
+log "apply php patches ($PHP_VERSION)"
+PATCH_DIR="$ROOT_DIR/patches/php/$PHP_VERSION"
+[ -d "$PATCH_DIR" ] || die "no patch directory for PHP $PHP_VERSION at $PATCH_DIR"
+for p in "$PATCH_DIR"/*.patch; do
     note "$(basename "$p")"
     patch -d "$SOURCE_DIR" -p1 --batch --forward < "$p" \
         || die "patch failed: $(basename "$p")"

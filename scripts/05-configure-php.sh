@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure PHP 7.3.33 for a fully static, ZTS, musl build of one variant.
+# Configure PHP for a fully static, ZTS, musl build of one variant.
 #
 # The argument list is the one that produced the known-good aarch64 CLI
 # binary, with every path redirected to $MUSL_PREFIX (the original used a
