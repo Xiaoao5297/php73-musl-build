@@ -137,6 +137,7 @@ patches/php/7.2/                  PHP 7.2 源码补丁
 patches/php/7.3/                  PHP 7.3 源码补丁
 patches/php/8.0/                  PHP 8.0 源码补丁
 patches/php/8.1/                  PHP 8.1 源码补丁
+patches/php/8.3/                  PHP 8.3 源码补丁
 extensions/                       扩展源码（pthreads 3.2.1dev、pthreads-2.0.10、
                                   pthreads-3.1.6、pthreads-3.1.7dev、pthreads-4.2.1、
                                   pmmpthread-6.3.0、yaml-1.3.2、yaml-2.0.4、yaml-2.3.0、
@@ -168,9 +169,11 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
 4. **jpeg-turbo**：关闭 SIMD，避免在 ARM Runner 上引入额外的汇编工具链依赖。
 5. **musl 兼容补丁**：PHP 5.6-7.3 需要 `readdir_r`、`fopencookie` seeker
    以及 iconv 不搜索宿主前缀的补丁；PHP 7.3 还需要 `php_time(NULL)` 补丁；
-   PHP 8.0/8.1 只需 `fopencookie` seeker 补丁；PHP 8.2/8.3 上游已修复
-   seeker，不需要源码补丁。补丁按 PHP 系列放在 `patches/php/<major.minor>/`
-   下，由 `04-prepare-php.sh` 自动应用；没有补丁目录的 PHP 系列会跳过。
+   PHP 8.0/8.1 只需 `fopencookie` seeker 补丁；PHP 8.2 上游已修复
+   seeker，不需要源码补丁；PHP 8.3 不需要 `fopencookie` 补丁，但需要
+   AVX512/evex512 的 Clang 兼容补丁（`patches/php/8.3/`）。补丁按 PHP
+   系列放在 `patches/php/<major.minor>/` 下，由 `04-prepare-php.sh` 自动应用；
+   没有补丁目录的 PHP 系列会跳过。
    PHP 5.6 的 `readdir_r`/`fopencookie` 上下文不同，使用独立生成的补丁。
 6. **SQLite 构建**：Zig C 驱动会按空格拆分 `DEFS` 中的宏，`build_sqlite()`
    会修正 `PACKAGE_STRING` 宏，并只构建/安装库、头文件与 pkg-config 文件。
@@ -182,7 +185,9 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
    编入 configure。
 8. **PHP 8.1+**：使用 `pmmpthread 6.3.0`（配置参数 `--enable-pmmpthread`，
    扩展名 `pmmpthread`）、`ds 1.6.0`、`yaml 2.3.0`；`phpdbg` 变体同样不包含
-   `pmmpthread`。
+   `pmmpthread`。armv7 交叉编译时 `05-configure-php.sh` 会传入
+   `--build/--host=arm-unknown-linux-gnu`，让 PHP 8.1+ 的 fiber 汇编选择
+   arm32 文件而不是 arm64。
 
 `EXTRA_LIBS` 会被包进 `-Wl,--start-group ... -Wl,--end-group`：静态归档对
 顺序敏感，脚本会把缺失的 C++ 运行时和 libwebp 的 `sharpyuv` 一起补进链接。

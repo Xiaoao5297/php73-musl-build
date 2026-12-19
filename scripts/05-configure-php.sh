@@ -146,6 +146,19 @@ esac
 # ships it untouched. DWARF 4 keeps older gdb/objdump builds happy.
 export CFLAGS="$CFLAGS -g -gdwarf-4"
 
+# PHP 8.1+ selects its fiber assembly from host_cpu. When cross-building
+# armv7 on an aarch64 runner, config.guess reports aarch64 and PHP picks
+# make_arm64_aapcs_elf_gas.S, which the armv7 assembler rejects. Passing the
+# same arm build/host triple keeps autoconf in native-probe mode (runtime
+# checks still run through binfmt/qemu) while selecting the arm32 asm files.
+if [ "${CROSS_EXEC:-0}" = 1 ]; then
+    case "$PHP_SERIES" in
+        8.1|8.2|8.3)
+            CONFIGURE_ARGS+=(--build=arm-unknown-linux-gnu --host=arm-unknown-linux-gnu)
+            ;;
+    esac
+fi
+
 log "configure ($VARIANT variant)"
 (
     set -x
