@@ -135,7 +135,7 @@ fi
 # Legacy PHP (5.6/7.0/7.1) has several such callbacks; keep them warnings.
 case "$PHP_SERIES" in
     5.6|7.0|7.1)
-        export CFLAGS="$CFLAGS -Wno-incompatible-function-pointer-types"
+        export CFLAGS="$CFLAGS -Wno-incompatible-function-pointer-types -Wno-implicit-int"
         ;;
 esac
 
