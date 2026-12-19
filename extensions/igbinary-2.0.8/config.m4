@@ -21,22 +21,15 @@ if test "$PHP_IGBINARY" != "no"; then
   AC_CHECK_HEADERS([stdint.h],, AC_MSG_ERROR([stdint.h not exists]))
 
   AC_MSG_CHECKING(PHP version)
-
-  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
-  #include <$phpincludedir/main/php_version.h>
-  ]], [[
-#if PHP_MAJOR_VERSION > 5
-#error PHP > 5
-#endif
-  ]])],[
-  subdir=src/php5
-  PHP_IGBINARY_SRC_FILES="$subdir/igbinary.c $subdir/hash_si.c $subdir/hash_si_ptr.c"
-  AC_MSG_RESULT([PHP 5])
-  ],[
-  subdir=src/php7
-  PHP_IGBINARY_SRC_FILES="$subdir/igbinary.c $subdir/hash_si.c $subdir/hash_si_ptr.c"
-  AC_MSG_RESULT([PHP 7])
-  ])
+  if test "$PHP_MAJOR_VERSION" -le 5; then
+    subdir=src/php5
+    PHP_IGBINARY_SRC_FILES="$subdir/igbinary.c $subdir/hash_si.c $subdir/hash_si_ptr.c"
+    AC_MSG_RESULT([PHP 5])
+  else
+    subdir=src/php7
+    PHP_IGBINARY_SRC_FILES="$subdir/igbinary.c $subdir/hash_si.c $subdir/hash_si_ptr.c"
+    AC_MSG_RESULT([PHP 7])
+  fi
 
   AC_MSG_CHECKING([for APC/APCU includes])
   if test -f "$phpincludedir/ext/apcu/apc_serializer.h"; then
