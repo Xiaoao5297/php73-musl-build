@@ -1,0 +1,69 @@
+name: Build PHP 7.3.33 ZTS musl (static)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-7.3-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # PHP 7.3.33 for all three targets, cli (with pthreads) and phpdbg.
+        include:
+          - name: linux-aarch64-musl / 7.3.33 / cli
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: cli
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static
+
+          - name: linux-aarch64-musl / 7.3.33 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: phpdbg
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-aarch64-musl-static
+
+          - name: linux-x86_64-musl / 7.3.33 / cli
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: cli
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static
+
+          - name: linux-x86_64-musl / 7.3.33 / phpdbg
+            runner: ubuntu-24.04
+            target: x86_64-linux-musl
+            variant: phpdbg
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / 7.3.33 / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / 7.3.33 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            php_version: 7.3.33
+            artifact: php-7.3.33-zts-linux-armv7-musl-static
+
+    uses: ./.github/workflows/build-target.yml
+    with:
+      runner: ${{ matrix.runner }}
+      target: ${{ matrix.target }}
+      variant: ${{ matrix.variant }}
+      php_version: ${{ matrix.php_version }}
+      artifact: ${{ matrix.artifact }}
