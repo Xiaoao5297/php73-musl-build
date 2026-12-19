@@ -10,7 +10,8 @@ mkdir -p "$SOURCE_DIR"
 tar -xf "$DOWNLOAD_DIR/php-$PHP_VERSION.tar.xz" -C "$SOURCE_DIR" --strip-components=1
 
 log "apply php patches ($PHP_VERSION)"
-PATCH_DIR="$ROOT_DIR/patches/php/$PHP_VERSION"
+PHP_SERIES="${PHP_VERSION%.*}"
+PATCH_DIR="$ROOT_DIR/patches/php/$PHP_SERIES"
 [ -d "$PATCH_DIR" ] || die "no patch directory for PHP $PHP_VERSION at $PATCH_DIR"
 for p in "$PATCH_DIR"/*.patch; do
     note "$(basename "$p")"
