@@ -141,8 +141,6 @@ GitHub 上：Actions 中提供 4 个工作流：
 - `Build PHP 7.3.33 ZTS musl (static)`（`build-7.3.yml`）：仅构建 7.3.33，共 6 个任务，手动 Run workflow。
 - `Build PHP 8.0.30 ZTS musl (static)`（`build-8.0.yml`）：仅构建 8.0.30，共 6 个任务，手动 Run workflow。
 
-各工作流共用 `.github/workflows/build-target.yml` 中的构建步骤。
-
 本机推荐直接使用 `./build.sh <版本> [架构]`；也可以手动逐段执行：
 
 ```bash
