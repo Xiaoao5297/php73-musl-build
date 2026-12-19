@@ -1,4 +1,4 @@
-name: Build PHP 7.x ZTS musl (static)
+name: Build PHP 7.x/8.0 ZTS musl (static)
 
 on:
   workflow_dispatch:
@@ -44,8 +44,8 @@ jobs:
         #
         # PHP 7.2.34 is currently enabled for x86_64 only; the other legs stay
         # on the 7.3.33 baseline until the 7.2 build has been validated.
-        # PHP 8.0.30 (the final 8.0 release) is also enabled for x86_64 first,
-        # with pmmp/pthreads 4.2.1.
+        # PHP 8.0.30 (the final 8.0 release) is enabled for all three
+        # architectures, with pmmp/pthreads 4.2.1.
         include:
           - name: linux-aarch64-musl / 7.3.33 / cli
             runner: ubuntu-24.04-arm
@@ -103,6 +103,20 @@ jobs:
             php_version: 7.2.34
             artifact: php-7.2.34-zts-linux-x86_64-musl-static
 
+          - name: linux-aarch64-musl / 8.0.30 / cli
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: cli
+            php_version: 8.0.30
+            artifact: php-8.0.30-zts-linux-aarch64-musl-static
+
+          - name: linux-aarch64-musl / 8.0.30 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+            variant: phpdbg
+            php_version: 8.0.30
+            artifact: php-8.0.30-zts-linux-aarch64-musl-static
+
           - name: linux-x86_64-musl / 8.0.30 / cli
             runner: ubuntu-24.04
             target: x86_64-linux-musl
@@ -116,6 +130,20 @@ jobs:
             variant: phpdbg
             php_version: 8.0.30
             artifact: php-8.0.30-zts-linux-x86_64-musl-static
+
+          - name: linux-armv7-musl / 8.0.30 / cli
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: cli
+            php_version: 8.0.30
+            artifact: php-8.0.30-zts-linux-armv7-musl-static
+
+          - name: linux-armv7-musl / 8.0.30 / phpdbg
+            runner: ubuntu-24.04-arm
+            target: arm-linux-musleabihf
+            variant: phpdbg
+            php_version: 8.0.30
+            artifact: php-8.0.30-zts-linux-armv7-musl-static
 
     env:
       TARGET: ${{ matrix.target }}
