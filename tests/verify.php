@@ -44,10 +44,12 @@ foreach ($extensions as $ext) {
 }
 
 if ($expectPthreads) {
-    check("$threadExt Thread class exists", class_exists('Thread'));
     if (PHP_VERSION_ID >= 80100) {
-        check('pmmpthread ThreadSafe class exists', class_exists('ThreadSafe'));
-        check('pmmpthread ThreadSafeArray class exists', class_exists('ThreadSafeArray'));
+        check('pmmpthread Thread class exists', class_exists('pmmp\\thread\\Thread'));
+        check('pmmpthread ThreadSafe class exists', class_exists('pmmp\\thread\\ThreadSafe'));
+        check('pmmpthread ThreadSafeArray class exists', class_exists('pmmp\\thread\\ThreadSafeArray'));
+    } else {
+        check("$threadExt Thread class exists", class_exists('Thread'));
     }
 } else {
     check("$threadExt is absent (cli-only extension)", !extension_loaded($threadExt));
