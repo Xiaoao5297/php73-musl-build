@@ -27,7 +27,39 @@ CONFIGURE_ARGS=(
     --disable-shared --enable-static
 )
 
-if [ "$PHP_SERIES" = "8.0" ] || [ "$PHP_SERIES" = "8.1" ] || [ "$PHP_SERIES" = "8.2" ] || [ "$PHP_SERIES" = "8.3" ]; then
+if [ "$PHP_SERIES" = "7.4" ]; then
+    # PHP 7.4 already uses pkg-config for curl/zlib/openssl/GD/libxml/zip/
+    # sqlite3 (so the PHP 7.3 --with-*-dir switches are gone), but still
+    # uses --enable-maintainer-zts and has no --disable-opcache-jit.
+    # SQLite is external (built by step 03); oniguruma is not shipped, so
+    # mbregex is disabled as in the PHP 8.x builds.
+    if [ "$VARIANT" = phpdbg ]; then
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-phpdbg)
+    else
+        CONFIGURE_ARGS+=(--enable-maintainer-zts --enable-cli --enable-pthreads)
+    fi
+    CONFIGURE_ARGS+=(
+        --disable-cgi --disable-opcache
+        --enable-bcmath --enable-calendar --enable-ctype
+        --with-curl="$MUSL_PREFIX"
+        --enable-dom --enable-fileinfo --enable-filter --enable-ftp
+        --enable-gd --with-webp --with-jpeg --with-freetype
+        --with-gmp="$MUSL_PREFIX"
+        --with-iconv --enable-mbstring --disable-mbregex
+        --with-mysqli=mysqlnd --enable-mysqlnd
+        --with-openssl="$MUSL_PREFIX"
+        --enable-pcntl
+        --enable-pdo --with-pdo-mysql=mysqlnd
+        --enable-phar --enable-posix --enable-session --enable-shmop
+        --enable-simplexml --enable-sockets --enable-sysvsem --enable-sysvshm
+        --enable-tokenizer --enable-xml --enable-xmlreader --enable-xmlwriter
+        --with-zip --with-zlib="$MUSL_PREFIX"
+        --enable-ds --enable-igbinary
+        --with-yaml="$MUSL_PREFIX"
+        --with-leveldb="$MUSL_PREFIX"
+        --with-libxml
+    )
+elif [ "$PHP_SERIES" = "8.0" ] || [ "$PHP_SERIES" = "8.1" ] || [ "$PHP_SERIES" = "8.2" ] || [ "$PHP_SERIES" = "8.3" ]; then
     # PHP 8.x renamed/changed several configure switches:
     #   --enable-maintainer-zts -> --enable-zts
     #   --with-gd / --with-*-dir -> --enable-gd / --with-webp --with-jpeg --with-freetype

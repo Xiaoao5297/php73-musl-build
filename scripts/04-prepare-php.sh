@@ -26,8 +26,9 @@ fi
 # Extension releases differ by PHP series:
 # - pthreads 3.2.1dev rejects PHP < 7.2, so 7.0 uses krakjoe/pthreads 3.1.6,
 #   7.1 uses the last 3.1.7dev snapshot before the 7.2+ guard, and 5.6 uses
-#   krakjoe/pthreads 2.0.10; PHP 8.0 requires the PocketMine fork
-#   pmmp/pthreads 4.2.1, and PHP 8.1+ requires pmmpthread 6.x.
+#   krakjoe/pthreads 2.0.10; PHP 7.4 uses pmmp/pthreads 4.0.0 (requires
+#   PHP >= 7.4), PHP 8.0 requires the PocketMine fork pmmp/pthreads 4.2.1,
+#   and PHP 8.1+ requires pmmpthread 6.x.
 # - yaml 2.2.4 requires PHP >= 7.1, so 7.0 uses yaml 2.0.4 and 5.6 uses
 #   yaml 1.3.2; PHP 8.1+ uses yaml 2.3.0.
 # - ds 1.4.0 officially requires PHP >= 7.3, so 7.0/7.1 use ds 1.3.0 and
@@ -68,6 +69,13 @@ case "$PHP_SERIES" in
         ;;
     7.2|7.3)
         PTHREADS_SRC="$ROOT_DIR/extensions/pthreads"
+        DS_SRC="$ROOT_DIR/extensions/ds"
+        YAML_SRC="$ROOT_DIR/extensions/yaml"
+        IGBINARY_SRC="$ROOT_DIR/extensions/igbinary"
+        LEVELDB_SRC="$ROOT_DIR/extensions/leveldb"
+        ;;
+    7.4)
+        PTHREADS_SRC="$ROOT_DIR/extensions/pthreads-4.0.0"
         DS_SRC="$ROOT_DIR/extensions/ds"
         YAML_SRC="$ROOT_DIR/extensions/yaml"
         IGBINARY_SRC="$ROOT_DIR/extensions/igbinary"

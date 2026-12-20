@@ -1,12 +1,13 @@
-# PHP 5.6/7.0-7.3/8.0-8.3 ZTS musl 静态构建
+# PHP 5.6/7.0-7.4/8.0-8.3 ZTS musl 静态构建
 
 用 Zig 作为交叉编译器，从源码构建**完全静态**、**ZTS** 的 PHP，内置
 `igbinary`、`yaml`、`leveldb`（PHP 7.0+ 另带 `ds`），主要面向
 PocketMine/Genisys/Zenith 这类需要线程扩展的核心。
 
-支持九个 PHP 版本：
+支持十个 PHP 版本：
 
 - `5.6.40`：PHP 5.6 最后一个版本，使用 krakjoe/pthreads `2.0.10`、yaml `1.3.2`、igbinary `2.0.8`、leveldb `0.1.5`（已补上 ZLIB 压缩常量）；不含 `ds` 和 `openssl`
+- `7.4.33`：PHP 7.4 最后一个版本，使用 PocketMine 的 pmmp/pthreads `4.0.0`、ds `1.4.0`、yaml `2.2.4`，SQLite 使用外部 `3.40.1`
 - `7.3.33`：原有基线，使用 krakjoe/pthreads `3.2.1dev`
 - `7.2.34`：PHP 7.2 最后一个版本，使用 krakjoe/pthreads `3.2.1dev`
 - `7.1.33`：PHP 7.1 最后一个版本，使用 krakjoe/pthreads `3.1.7dev`、yaml `2.2.4`、ds `1.3.0`
@@ -25,6 +26,7 @@ PocketMine/Genisys/Zenith 这类需要线程扩展的核心。
 | 7.1.33 | pthreads 3.1.7dev | 1.3.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
 | 7.2.34 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
 | 7.3.33 | pthreads 3.2.1dev | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
+| 7.4.33 | pthreads 4.0.0 (pmmp) | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
 | 8.0.30 | pthreads 4.2.1 (pmmp) | 1.4.0 | 3.2.16 | 2.2.4 | 0.3.0 (pmmp) |
 | 8.1.34 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 (pmmp) |
 | 8.2.37 | pmmpthread 6.3.0 | 1.6.0 | 3.2.16 | 2.3.0 | 0.3.0 (pmmp) |
@@ -32,15 +34,17 @@ PocketMine/Genisys/Zenith 这类需要线程扩展的核心。
 
 `pthreads 3.2.1dev` 明确要求 PHP >= 7.2，因此 PHP 7.0 使用 `3.1.6`，
 PHP 7.1 使用加入 7.2 限制之前的最后一个 `3.1.7dev` 快照，PHP 5.6 使用
-`2.0.10`；PHP 8.0 使用 pmmp/pthreads `4.2.1`，PHP 8.1 及以上改用
+`2.0.10`；PHP 7.4 使用要求 PHP >= 7.4 的 pmmp/pthreads `4.0.0`，PHP 8.0
+使用 pmmp/pthreads `4.2.1`，PHP 8.1 及以上改用
 `pmmp/pthreads` 6.x，扩展名变为 `pmmpthread`，配置参数为
 `--enable-pmmpthread`。`yaml 2.2.4` 要求 PHP >= 7.1，因此 7.0 使用
 `2.0.4`、5.6 使用 `1.3.2`，8.1+ 使用 `2.3.0`；`ds 1.4.0` 官方最低要求
 PHP 7.3，因此 7.0/7.1 使用 `1.3.0`，8.1+ 使用保留 `Ds\Vector` API 的
 `1.6.0`（不要用 2.x，2.x 重构并移除了 Vector 等旧类）；PHP 5.6 没有兼容的
 `ds` 版本，直接省略；`igbinary 3.2.16` 和 `pmmp/php-leveldb`（0.3.0）要求
-PHP >= 7.0，因此 5.6 使用 `2.0.8` 和 `0.1.5`。PHP 7.0-8.3 的 `leveldb` 使用
-PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.23），
+PHP >= 7.0，因此 5.6 使用 `2.0.8` 和 `0.1.5`。PHP 7.0-7.4 与 8.0-8.3 的
+`leveldb` 使用 PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是
+Google 原版 1.23），
 支持 Minecraft: Bedrock 地图所需的 `LEVELDB_ZLIB_COMPRESSION`、
 `LEVELDB_ZLIB_RAW_COMPRESSION` 以及 `LEVELDB_ZSTD_COMPRESSION` 常量（本构建
 启用 ZLIB 压缩，禁用 Snappy/Zstd）。PHP 5.6 的旧扩展 `0.1.5` 也补齐了这些
@@ -64,6 +68,7 @@ PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.2
 ```bash
 ./build.sh 8.3.38                 # 不写架构：自动使用当前机器架构
 ./build.sh 8.1.34 aarch64         # 指定版本和架构
+./build.sh 7.4.33                 # 也可以直接编译 PHP 7.4
 ./build.sh armv7 7.2.34           # 架构和版本顺序也可以反过来
 ./build.sh --version 7.3.33 --arch x86_64
 ```
@@ -71,8 +76,8 @@ PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.2
 - **版本必填**：省略版本时会打印用法并以退出码 `1` 退出。
 - **架构可选**：省略时根据 `uname -m` 自动判断当前机器架构；也支持写完整
   target 名（如 `x86_64-linux-musl`）。
-- 支持版本：`5.6.40`、`7.0.33`、`7.1.33`、`7.2.34`、`7.3.33`、`8.0.30`、
-  `8.1.34`、`8.2.37`、`8.3.38`。
+- 支持版本：`5.6.40`、`7.0.33`、`7.1.33`、`7.2.34`、`7.3.33`、`7.4.33`、
+  `8.0.30`、`8.1.34`、`8.2.37`、`8.3.38`。
 - 脚本会先执行 `00`～`03` 准备宿主机工具、Zig 和静态依赖，然后依次为
   `cli`（含线程扩展）和 `phpdbg`（不含线程扩展）执行 `04`～`08`。
 - 目标架构与宿主机不同时，运行时探测需要 qemu/binfmt 支持。
@@ -81,7 +86,7 @@ PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.2
 ## 已验证基线
 
 本仓库的参数不是猜的，来自一台 Termux/aarch64 设备上实际构建成功并运行过的
-二进制，并已在 CI 中覆盖三个架构与九个 PHP 版本：
+二进制，并已在 CI 中覆盖三个架构与十个 PHP 版本：
 
 - `file php` → `ELF ... statically linked`
 - `readelf -l` 无 `INTERP`，`readelf -d` 无 `NEEDED`
@@ -90,6 +95,7 @@ PocketMine 的 `pmmp/php-leveldb` + `pmmp/leveldb`（而不是 Google 原版 1.2
 - `yaml_emit`、`Thread`、`igbinary_serialize`、`LevelDB` 可用（PHP 7+ 另验证 `Ds\Vector`）
 - `LEVELDB_ZLIB_COMPRESSION` / `LEVELDB_ZLIB_RAW_COMPRESSION` 常量存在，且能使用 ZLIB 压缩创建、读写并重新打开 LevelDB 数据库
 - PHP 5.6.40 验证了 `pthreads 2.0.10`、`yaml 1.3.2`、`igbinary 2.0.8`、`leveldb 0.1.5`，并确认不含 `ds`/`openssl`
+- PHP 7.4.33 验证了 pmmp/pthreads `4.0.0`、ds `1.4.0`、yaml `2.2.4` 与 SQLite `3.40.1`
 - PHP 8.0.30 额外验证了 SQLite `3.40.1`（含 FTS5）与 pmmp/pthreads `4.2.1`
 - PHP 8.1.34 / 8.2.37 / 8.3.38 验证了 `pmmpthread 6.3.0`（含 `ThreadSafe`/`ThreadSafeArray`）、`ds 1.6.0`、`yaml 2.3.0` 与 SQLite `3.40.1`
 
@@ -141,13 +147,15 @@ patches/php/7.0/                  PHP 7.0 源码补丁
 patches/php/7.1/                  PHP 7.1 源码补丁
 patches/php/7.2/                  PHP 7.2 源码补丁
 patches/php/7.3/                  PHP 7.3 源码补丁
+patches/php/7.4/                  PHP 7.4 源码补丁
 patches/php/8.0/                  PHP 8.0 源码补丁
 patches/php/8.1/                  PHP 8.1 源码补丁
 patches/php/8.3/                  PHP 8.3 源码补丁
 extensions/                       扩展源码（pthreads 3.2.1dev、pthreads-2.0.10、
-                                  pthreads-3.1.6、pthreads-3.1.7dev、pthreads-4.2.1、
-                                  pmmpthread-6.3.0、yaml-1.3.2、yaml-2.0.4、yaml-2.3.0、
-                                  ds-1.3.0、ds-1.6.0、igbinary-2.0.8、leveldb-0.1.5 等；
+                                  pthreads-3.1.6、pthreads-3.1.7dev、pthreads-4.0.0、
+                                  pthreads-4.2.1、pmmpthread-6.3.0、yaml-1.3.2、
+                                  yaml-2.0.4、yaml-2.3.0、ds-1.3.0、ds-1.6.0、
+                                  igbinary-2.0.8、leveldb-0.1.5 等；
                                   extensions/leveldb 为 pmmp/php-leveldb 88071eb）
 tests/verify.php                  运行时检查
 tests/phpdbg-check.php            phpdbg 变体检查
@@ -161,8 +169,9 @@ tests/phpdbg-check.php            phpdbg 变体检查
 `libyaml 0.2.5`、`pmmp/leveldb 1c75644`（基于 1.23，支持 ZLIB/ZSTD）、`snappy 1.1.10`。
 
 PHP 5.6-7.3 自带 oniguruma/PCRE/libsqlite3，因此不需要外部
-`oniguruma/pcre2/sqlite3`；PHP 8.0 起移除了内置 SQLite，因此额外构建并链接
-SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
+`oniguruma/pcre2/sqlite3`；PHP 7.4 起移除了内置 SQLite，因此额外构建并链接
+SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。PHP 7.4 也不再内置
+oniguruma，因此和 PHP 8.x 一样关闭 `mbregex`（`--disable-mbregex`）。
 
 ## 构建要点与补丁
 
@@ -178,6 +187,7 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
 4. **jpeg-turbo**：关闭 SIMD，避免在 ARM Runner 上引入额外的汇编工具链依赖。
 5. **musl 兼容补丁**：PHP 5.6-7.3 需要 `readdir_r`、`fopencookie` seeker
    以及 iconv 不搜索宿主前缀的补丁；PHP 7.3 还需要 `php_time(NULL)` 补丁；
+   PHP 7.4 只需要 `fopencookie` seeker 与 iconv 补丁；
    PHP 8.0/8.1 只需 `fopencookie` seeker 补丁；PHP 8.2 上游已修复
    seeker，不需要源码补丁；PHP 8.3 不需要 `fopencookie` 补丁，但需要
    AVX512/evex512 的 Clang 兼容补丁（`patches/php/8.3/`）。补丁按 PHP
@@ -192,7 +202,11 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
    `configure` 比自带的 `config.m4` 新，`04-prepare-php.sh` 会先删除旧的
    `configure` 与 `main/php_config.h.in`，确保 `buildconf` 把新扩展配置和补丁
    编入 configure。
-8. **PHP 8.1+**：使用 `pmmpthread 6.3.0`（配置参数 `--enable-pmmpthread`，
+8. **PHP 7.4**：使用 pmmp/pthreads `4.0.0`、ds `1.4.0`、yaml `2.2.4`；
+   configure 改为 pkg-config 方式（GD/libxml/zip/curl/zlib/openssl/sqlite3），
+   仍使用 `--enable-maintainer-zts`，没有 `--disable-opcache-jit`；SQLite 使用
+   外部 `3.40.1`，并关闭 `mbregex`。
+9. **PHP 8.1+**：使用 `pmmpthread 6.3.0`（配置参数 `--enable-pmmpthread`，
    扩展名 `pmmpthread`）、`ds 1.6.0`、`yaml 2.3.0`；`phpdbg` 变体同样不包含
    `pmmpthread`。armv7 交叉编译时 `05-configure-php.sh` 会传入
    `--build/--host=arm-unknown-linux-gnu`，让 PHP 8.1+ 的 fiber 汇编选择
@@ -203,14 +217,15 @@ SQLite 3.40.1 以提供 `sqlite3` 与 `pdo_sqlite` 扩展。
 
 ## 运行
 
-GitHub 上：Actions 中提供 10 个工作流：
+GitHub 上：Actions 中提供 11 个工作流：
 
-- `Build PHP 5.6/7.0/7.1/7.2/7.3/8.0/8.1/8.2/8.3 ZTS musl (static)`（`build.yml`）：一次构建全部版本，矩阵包含 9 个版本 × 3 个架构 × 2 个变体，共 54 个任务；推送到 `main` 时自动运行。
+- `Build PHP 5.6/7.0/7.1/7.2/7.3/7.4/8.0/8.1/8.2/8.3 ZTS musl (static)`（`build.yml`）：一次构建全部版本，矩阵包含 10 个版本 × 3 个架构 × 2 个变体，共 60 个任务；推送到 `main` 时自动运行。
 - `Build PHP 5.6.40 ZTS musl (static)`（`build-5.6.yml`）：仅构建 5.6.40，共 6 个任务，手动 Run workflow。
 - `Build PHP 7.0.33 ZTS musl (static)`（`build-7.0.yml`）：仅构建 7.0.33，共 6 个任务，手动 Run workflow。
 - `Build PHP 7.1.33 ZTS musl (static)`（`build-7.1.yml`）：仅构建 7.1.33，共 6 个任务，手动 Run workflow。
 - `Build PHP 7.2.34 ZTS musl (static)`（`build-7.2.yml`）：仅构建 7.2.34，共 6 个任务，手动 Run workflow。
 - `Build PHP 7.3.33 ZTS musl (static)`（`build-7.3.yml`）：仅构建 7.3.33，共 6 个任务，手动 Run workflow。
+- `Build PHP 7.4.33 ZTS musl (static)`（`build-7.4.yml`）：仅构建 7.4.33，共 6 个任务，手动 Run workflow。
 - `Build PHP 8.0.30 ZTS musl (static)`（`build-8.0.yml`）：仅构建 8.0.30，共 6 个任务，手动 Run workflow。
 - `Build PHP 8.1.34 ZTS musl (static)`（`build-8.1.yml`）：仅构建 8.1.34，共 6 个任务，手动 Run workflow。
 - `Build PHP 8.2.37 ZTS musl (static)`（`build-8.2.yml`）：仅构建 8.2.37，共 6 个任务，手动 Run workflow。
@@ -223,7 +238,7 @@ GitHub 上：Actions 中提供 10 个工作流：
 
 ```bash
 export TARGET=aarch64-linux-musl   # 或 x86_64-linux-musl / arm-linux-musleabihf
-export PHP_VERSION=8.3.38          # 5.6.40 / 7.0.33 / 7.1.33 / 7.2.34 / 7.3.33 / 8.0.30 / 8.1.34 / 8.2.37 / 8.3.38
+export PHP_VERSION=8.3.38          # 5.6.40 / 7.0.33 / 7.1.33 / 7.2.34 / 7.3.33 / 7.4.33 / 8.0.30 / 8.1.34 / 8.2.37 / 8.3.38
 export VARIANT=cli                 # cli 或 phpdbg
 bash scripts/00-install-tools.sh
 bash scripts/01-setup-zig.sh
